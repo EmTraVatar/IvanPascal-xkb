@@ -4250,7 +4250,7 @@ Unfortunately, this method is not ideal either.
 
 #### Third method - the most correct one
 
-Another method is described in ["EExample 2 - Adding a new "old" keyboard layout"](#example-2---adding-a-new-old-keyboard-layout).
+Another method is described in ["Example 2 - Adding a new "old" keyboard layout"](#example-2---adding-a-new-old-keyboard-layout).
 
 It introduces two Russian layouts - one for "incorrect" programs, the other - for "correct" ones.
 
@@ -4390,7 +4390,7 @@ This utility has a more "human face". All indicators are labeled (naturally - th
 In addition, this program also allows "feedback", if this is provided for in the configuration (for more details - see "[A little about XKB internals":"Indicators](#indicators)" and "[Description of indicator behavior](#indicator-behavior-description)":drivesKeyboard). That is, by "clicking the mouse" on an indicator, you can turn it on/off and thereby change the corresponding XKB state. (Incidentally, thanks to this, `mxkbledpanel` can serve as the simplest "RUS/LAT" indicator-switcher).
 
 The drawbacks of this program are that, first, it requires Motif to build (although lesstif should suffice), and second - it is not included in XFree distributions. It can be found, for example, at : \
-ftp://ftp.x.org/pub/unsupported/Motif/mxkbledpanel/ \
+[ftp://ftp.x.org/pub/unsupported/Motif/mxkbledpanel/](ftp://ftp.x.org/pub/unsupported/Motif/mxkbledpanel/) \
 https://xorg.freedesktop.org/releases/unsupported/Motif/mxkbledpanel/
 
 ## `xkbevd` and `xkbbell`
@@ -4454,8 +4454,8 @@ And second, none of them uses XKB's capabilities for switching layouts, and "wit
 
 - kkb - http://www.logic.ru/peter - :warning: dead link
 - FvwmKb - http://linuxfan.com/~sparrow/software/  - :warning: dead link
-- fookb - http://linux.piter-press.ru/fookb/ - /!\ dead link
-- xxkb - [./xxkb/]
+- fookb - http://linux.piter-press.ru/fookb/ - :warning: dead link
+- xxkb - [./xxkb/IvanPascal-xxkb.md](./xxkb/IvanPascal-xxkb.md)
 
 Without wishing to offend anyone :-), I will nevertheless make a few remarks about these programs (possibly - somewhat belated ones).
 
@@ -4471,8 +4471,8 @@ The main drawback - the `Qt` "toolkit" is required to build it.
 ### FvwmKb
 
 > [!note]
-> [EmTra - dec. 2026] Other possile sources for `FvwmKb` :
-> https://sourceforge.net/projects/fvwmkb/
+> [EmTra - dec. 2026] Other possible sources for `FvwmKb` : \
+> https://sourceforge.net/projects/fvwmkb/ \
 > https://github.com/othalan/FvwmKB/
 
 The main advantage of this program - it remembers the keyboard state ("language") for each open application and automatically switches it when the window focus changes. In addition, the keyboard state is displayed on the window "decorations" - with an icon, frame color, etc.
