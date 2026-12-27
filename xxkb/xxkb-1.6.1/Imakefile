@@ -1,0 +1,21 @@
+
+BASEDIR = $(PROJECTROOT)
+LOCAL_LIBRARIES = $(XONLYLIB) -lXpm -lXt
+
+PIXMAPDIR = $(BASEDIR)/share/xxkb
+BINDIR = $(BASEDIR)/bin
+
+SRCS = xxkb.c resource.c wlist.c
+OBJS = xxkb.o resource.o wlist.o
+
+PIXMAPS = en48.xpm en15.xpm ru48.xpm ru15.xpm \
+	  su48.xpm su15.xpm ua48.xpm ua15.xpm by15.xpm by48.xpm
+
+DEFINES = -DAPPDEFDIR=\"$(DESTDIR)$(XAPPLOADDIR)\" \
+	-DPIXMAPDIR=\"$(DESTDIR)$(PIXMAPDIR)\"
+CDEBUGFLAGS = -O2
+
+ComplexProgramTargetNoMan(xxkb)
+
+InstallAppDefaults(XXkb)
+InstallMultiple	($(PIXMAPS),$(PIXMAPDIR))

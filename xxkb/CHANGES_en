@@ -1,0 +1,154 @@
+[EmTra - dec. 2026] This document is an automatic translation (via Copilot) of original document written by Ivan Pascal in russian language.
+
+ver 1.10
+  - At Vitaly Ostanin's request, I implemented the configuration option
+    promised in the 1.8 changes. The option (controls.button_delete_and_forget)
+    changes xxkb's behavior when a window button is removed. It is enabled
+    by default, so removing the button also removes the window from the
+    monitored-window list. When disabled (set to no), only the button is
+    removed; the window's keyboard state is still tracked (saved and restored).
+  - Dmitry Vukolov showed me how to embed xxkb in the GNOME or KDE tray.
+    Unfortunately, these docklets cannot be larger than 22x22 (24x24).
+    I do not want to create another set of icons. You can use the option
+    (XXkb.mainwindow.in_tray), but for now you will have to make your own
+    icons. Thanks to Dmitry nonetheless.
+  - Alexander Pokhoida pointed out that the Belarusian flag on the icons
+    was incorrect and provided a corrected version. Thanks to him.
+  - It turned out that I had implemented the button-removal changes in 1.8
+    incorrectly. As a result, xxkb started losing focus in applications with
+    nested windows. (Naturally, the same problem exists in 1.9.) Thanks to
+    Alexander Shestakov for reporting the bug and helping test the fixes.
+  - Alexander Shestakov added a %clean section to the spec file. Thanks.
+
+ver 1.9
+  - At Alexander Voropay's request, I added a detailed error message for
+    cases where xxkb cannot connect to the X server. (Actually, I should
+    have done this from the start without being asked.) He also pointed out
+    that building xxkb on Linux generated a lot of compiler warnings. I made
+    the necessary corrections; if anyone notices more, please let me know
+    and I will fix them.
+  - Fixed two bugs. First, with many window managers, the switch button
+    did not work in a newly opened window (xxkb did not consider the window
+    focused). This did not happen in older versions, but became common after
+    the changes in 1.8.
+    Second, the switch button stopped working on some windows after they
+    appeared a second time (usually window-manager windows that are merely
+    hidden during operation rather than destroyed). Thanks to Dmitry Vukolov
+    for being the first to draw my attention to these annoying bugs.
+  - Special thanks to Dmitry Vukolov for correcting typos in the README.
+  - Also at Dmitry Vukolov's request, added another type of application
+    list, based simply on the presence of a particular window property
+    (XXkb.app_list.property.<action>).
+
+ver 1.8
+  - Fixed a long-standing bug: the missing man page.
+  - Slightly changed xxkb's behavior when removing a window button. Now
+    the button is removed and the window is also removed from the monitored
+    list (that is, xxkb will no longer save and restore its keyboard state).
+    If anyone dislikes this, let me know and I will add a separate
+    configuration option to restore the old behavior.
+  - At Andrey Urazov's request, added automatic insertion of applications
+    into the ignore lists. Now, when removing a window icon with the middle
+    mouse button, holding Control, Shift, or both causes xxkb to add the
+    application to the corresponding ignore list (wm_class_class, wm_name,
+    and wm_class_name, respectively).
+
+ver 1.7
+  - Fixed a bug that caused xxkb to work incorrectly with programs that
+    set their WM properties too late (Tgif, at least, behaves this way).
+    Thanks to Artem Chuprina.
+  - At Andrey Gapon's request, added new features:
+    - terminating the program with the middle mouse button can now be
+      disabled (option control.mainwindow_delete);
+    - for layouts with more than two groups, the order in which the first
+      and/or third mouse button cycles through groups can be reversed
+      (options mousebutton.1.reverse and mousebutton.3.reverse);
+    - xxkb now terminates properly when it receives a message from the
+      window manager.
+
+ver 1.6.1
+  - Changed Imakefile so that it does not attempt to build the man page.
+    Thanks to everyone who suggested this.
+
+ver 1.6
+  - Added handling for cases where an application window appears and
+    disappears before xxkb has time to process it. Previously, this caused
+    xxkb to crash.
+  - Added a check to determine whether application windows ever need
+    keyboard focus. xxkb now ignores such windows automatically (without
+    requiring entries in its configuration file).
+  - Added detection of cases where the button on the window frame is
+    obscured by other frame elements. Previously, this often caused the
+    xxkb button to disappear when manipulating windows in sawfish.
+    This no longer happens.
+
+ver 1.5.1
+  - Fixed a bug that prevented xxkb from working when mainwindow was
+    disabled. Thanks to everyone who reported it.
+  - Fixed a bug where the app_list entries for class_name and class_class
+    were mixed up. Thanks to Artem Chuprina.
+  - Sergey Oskin modified the xxkb.spec file (see that file's changelog
+    for details). Thanks to him.
+
+ver 1.5
+  - Fixed an annoying bug involving the Boolean type. Thanks to everyone
+    who reported it.
+  - Substantially rewrote the configuration parser. This should not cause
+    any externally visible changes, but bugs are possible.
+  - In response to numerous requests, added a list of applications that
+    should start with the alternative group selected.
+  - Also added lists of applications requiring a specific alternative
+    group (different from the default). Thanks to Marat Faseev.
+  - Changed the syntax of the application-list options to describe all
+    possible lists consistently.
+    The old XXkb.ignore.* options are retained for compatibility for now.
+
+ver 1.4
+  - Fixed a bug where xxkb lost track of windows that received focus
+    immediately upon creation (and found them only after focus left and
+    returned). Thanks to Alexey Morozov.
+  - At Dmitry Levin's suggestion, added the ignore.reverse option, which
+    turns the ignore list into a list of windows that must be monitored.
+
+ver 1.3
+  - Fixed bugs in add_when_change mode and added WM_CLASS setting for
+    all modes. Thanks to Ilya Evseev.
+  - Artem Chuprina explained that I had been interpreting negative
+    coordinates in geometry incorrectly. This is now fixed. :-)
+  - Configuration file lookup now works "as in Xt" (thanks to Alexey
+    Novodvorsky). xxkb now searches for configuration files in:
+      $(XROOT)/lib/X11/$(LANG)/app-defaults/XXkb
+      $(XROOT)/lib/X11/<lang>/app-defaults/XXkb
+      $(XROOT)/lib/X11/app-defaults/XXkb
+    and, correspondingly, in:
+      $(HOME)/$(LANG)/.xxkbrc
+      $(HOME)/<lang>/.xxkbrc
+      $(HOME)/.xxkbrc
+  - Added Belarusian flag icons to the distribution (provided by Alexey
+    Novodvorsky).
+  - Added a beep when switching groups (disabled by default).
+  - In response to numerous requests, added the ability to ignore
+    individual windows identified by WM_CLASS or WM_NAME.
+
+ver 1.2
+  - Added a mode to find all windows when xxkb starts.
+  - Fixed handling of main-window coordinates. The configuration file can
+    now specify not only the main window's dimensions but also its
+    coordinates in the geometry setting. Thanks to Artem Chuprina.
+  - Fixed a bug that caused xxkb to work incorrectly when the base group
+    number was greater than the alternative group number. Thanks to
+    Vladimir Stavrinov.
+  - Added the README-Linux file.
+
+ver 1.1
+  - The main window can now be disabled (XXkb.mainwindow.enable).
+  - Added appicon support for Window Maker (XXkb.mainwindow.appicon).
+  - Added the xxkb.spec file. Thanks to Vladimir Bormotov.
+  - xxkb now attempts to ignore the window manager's own windows.
+    (There are some inconveniences if you actually need to enter Russian
+    text in these windows: the keyboard switches groups, but the state is
+    saved for the last focused window. If requested, I will make this
+    feature configurable.)
+
+ver 1.0
+  First release.

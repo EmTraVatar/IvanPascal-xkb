@@ -1,0 +1,300 @@
+[EmTra - dec. 2026] This document is an automatic translation (via Copilot) of original document written by Ivan Pascal in russian language.
+
+MAIN FEATURES OF xxkb.
+
+  This program is a keyboard state ("group" in XKB terminology) indicator
+and switch. In other words, it:
+- displays the current group (as an image in its window);
+- switches groups with a mouse click.
+The group can also be changed using the standard switching key defined in
+the XKB configuration files.
+
+  In addition, xxkb can:
+- maintain a separate keyboard state for each running application. The state
+  is automatically restored when the window focus changes;
+- attach a button (icon) to the frame of each monitored window. This button
+  acts as both an indicator and a switch (activated by clicking it) for that
+  window;
+- when XKB is configured with more than two groups, modify the behavior of
+  the switching key so that it has only two states: "base group" and
+  "alternative group". A separate alternative group can be selected for
+  each monitored window.
+
+  Note that xxkb can work with any window manager. (I have actually tested
+it with twm, mwm, fvwm95, icewm, wmaker, enlightenment, and sawfish.)
+Naturally, for each particular window manager you will need to adjust the
+size and position of the icon on the window frame so that it fits the WM.
+
+INSTALLATION.
+
+  First, XKB must be enabled and configured. Details of its configuration
+can be found at:
+http://www.tsu.ru/~pascal/other/xkb
+
+  Second, building xxkb requires the libXpm library (which is also used by
+many other applications). If you do not have it, you can obtain it from:
+ftp://avahi.inria.fr/pub/xpm/
+or other sites (look for an archive named xpm-*.*).
+
+  To install xxkb itself:
+- unpack the archive;
+- run the following commands in sequence:
+  xmkmf
+  make
+  make install
+(You may want to change PIXMAPDIR and LOCAL_LIBRARIES. Do so in Imakefile
+before running these commands.)
+
+  After installation, it is advisable to add the command to start xxkb
+(the command is xxkb) to your X startup file or your window manager's
+configuration files. You can also start xxkb manually.
+  Ideally, it should start after the window manager but before you begin
+launching applications.
+
+CONFIGURATION.
+
+  xxkb looks for all configuration parameters in these files:
+- XXkb in the directory containing the app-defaults for all applications
+  (usually /usr/X11R6/lib/X11/app-defaults);
+- .xxkbrc in the user's home directory.
+
+  If xxkb is compiled with XT_RESOURCE_SEARCH (the default), files are
+searched in the following order:
+  /usr/X11R6/lib/X11/$(LANG)/app-defaults/XXkb
+  /usr/X11R6/lib/X11/<lang>/app-defaults/XXkb
+  /usr/X11R6/lib/X11/app-defaults/XXkb
+and, correspondingly:
+  $(HOME)/$(LANG)/.xxkbrc
+  $(HOME)/<lang>/.xxkbrc
+  $(HOME)/.xxkbrc
+Here <lang> is the initial part of LANG identifying the language (for
+ru_RU.KOI8-R, it is 'ru').
+
+  If you do not need multiple-locale support and want to save a couple of
+kilobytes of code, you can disable this option in xxkb.h.
+
+General parameters
+
+XXkb.xpm.path - directory from which all images (*.xpm files) are loaded.
+
+Main window parameters
+
+XXkb.mainwindow.enable - enables the main window. Default: yes.
+  If you have not disabled the button displayed on each window (see below),
+you may not need the main window taking up space on the screen.
+XXkb.mainwindow.appicon - intended specifically for Window Maker. Allows
+xxkb to be docked. It can also be used with other window managers, but the
+result depends heavily on the WM.
+XXkb.mainwindow.in_tray - tells GNOME or KDE that xxkb should be embedded
+in the system tray. Set this option to GNOME, KDE, or KDE2, depending on
+which tray should contain xxkb. (Unfortunately, such docklets are smaller
+than the main-window icons supplied with xxkb. Choose suitable icons if
+you want to use this feature.)
+XXkb.mainwindow.geometry - main window dimensions: "width"x"height"
+(preferably matching the dimensions of the main-window images).
+XXkb.mainwindow.xpm.1
+XXkb.mainwindow.xpm.2
+XXkb.mainwindow.xpm.3
+XXkb.mainwindow.xpm.4 - names of image files for the four XKB groups.
+  If fewer than four groups are defined in XKB, images for unused groups
+need not be specified.
+  If an argument starts with '/', it is interpreted as an absolute file
+path. Otherwise, it is treated as a filename in the directory specified by
+XXkb.xpm.path.
+
+Operating mode controls
+
+XXkb.controls.add_when_start - when enabled, xxkb finds all applications
+already running at startup and begins monitoring them. Default: yes.
+May not work correctly with some window managers.
+XXkb.controls.add_when_create - adds a window to the monitored-window list
+when it is created. Default: yes.
+May not work correctly with some window managers.
+XXkb.controls.add_when_change - adds a window to the monitored-window list
+if the keyboard state changes while that window has focus and it is not
+already monitored. Default: no.
+  This is a supplementary mode. It is useful only if add-on-creation is
+disabled or xxkb was started too late (several windows were already open,
+and xxkb neither observed their creation nor found them at startup).
+  Note that this mode does not disable the other modes.
+XXkb.controls.focusout - resets the keyboard to its default state (group)
+when focus leaves a window. Default: no.
+  This is useful when only the add-on-keyboard-state-change mode is used.
+In that case, xxkb remembers only windows in which the keyboard state has
+changed, and does not switch the keyboard when those windows lose focus.
+It may therefore be useful to reset the keyboard to its initial state on
+focus loss.
+  If all windows are monitored (add-on-creation is enabled), this mode
+merely introduces many unnecessary keyboard group switches.
+XXkb.button.enable - places a button on each monitored window.
+Default: yes.
+XXkb.controls.button_delete - allows a button to be removed by clicking
+the middle mouse button. Default: yes.
+  xxkb may attach its button to windows where it is undesirable (for
+example, window manager menus). This mode allows such unwanted buttons
+to be removed.
+XXkb.controls.button_delete_and_forget - meaningful only if button_delete
+is enabled. It means that removing the button also removes the window from
+the monitored-window list (xxkb no longer remembers its state).
+Default: yes.
+XXkb.controls.mainwindow_delete - allows xxkb to terminate when the middle
+mouse button is clicked in its main window. Default: yes.
+XXkb.controls.two_state - two-state keyboard group switching mode.
+Default: yes.
+  If more than two groups are defined in XKB, one can be selected as the
+"base" group and another as the "alternative" group. The group switch
+("Russian/Latin") then toggles between these two groups rather than
+cycling through all groups.
+  This modification applies both to switching by clicking the icon and to
+the group-switching key (for example, CapsLock).
+  Each window may have its own alternative group (the base group is shared
+by all windows).
+  When this mode is enabled, the left mouse button acts like the group-
+switching key, while the right mouse button selects the alternative group
+by cycling through the groups.
+  When this mode is enabled, two additional parameters are relevant:
+XXkb.group.base - base group (number 1-4).
+XXkb.group.alt - default alternative group (1-4).
+  Remember that the alternative group for an individual window can be
+changed during operation (with the right mouse button).
+
+Order of group cycling with the mouse
+
+  If your keyboard layout contains more than two groups, there are at least
+two ways to cycle through them: in ascending group-number order or in
+reverse order. XKB uses two different special keysyms for these operations:
+ISO_Next_Group and ISO_Prev_Group. By default, xxkb cycles through groups
+in ascending order for both the left and right mouse buttons.
+  To reverse the order, use:
+XXkb.mousebutton.1.reverse - reverses the order for the left button.
+XXkb.mousebutton.3.reverse - reverses the order for the right button.
+  Both parameters default to no.
+  Note that in two_state mode, the left button cycles through only two
+groups, regardless of the number of groups in the layout. When this mode
+is enabled, mousebutton.1.reverse has no effect.
+
+Button parameters
+
+  All these parameters are meaningful only when XXkb.button.enable is on.
+Remember that xxkb attaches the button directly to the window frame.
+Therefore, to make the button fit the frame drawn by your window manager,
+you may need to adjust its dimensions and position.
+XXkb.button.geometry - button geometry.
+  Format: "width"x"height"+/-"X coordinate"+/-"Y coordinate".
+  A positive coordinate is measured from the top-left corner; a negative
+coordinate is measured from the opposite edge. Thus a negative X coordinate
+is measured from the right edge, and a negative Y coordinate from the
+bottom edge.
+  Default: 15x15-60+7 (quite suitable for fvwm95).
+XXkb.button.gravity - button gravity.
+  Determines how the button position changes when the window is resized.
+In other words, it specifies which corner (or edge) of the frame the button
+should remain anchored to. For most window managers this is the upper-right
+(northeast) or upper-left (northwest) corner.
+  Allowed values: North, NorthEast, NorthWest, South, SouthEast,
+SouthWest, East, West, and Center.
+  Default: NorthEast (upper-right corner).
+XXkb.button.xpm.1
+XXkb.button.xpm.2
+XXkb.button.xpm.3
+XXkb.button.xpm.4 - names of the button image files (for four groups).
+  The same rules apply as for XXkb.mainwindow.xpm.
+
+Bell parameters
+
+XXkb.bell.enable - enables/disables a beep on every group change;
+default: no.
+XXkb.bell.percent - parameter passed to XBell.
+
+Lists of applications (windows) requiring special handling
+
+XXkb.app_list.<criterion>.<action>: <list>
+
+<Action> can be:
+- ignore - applications on this list are ignored and not monitored.
+  The additional ignore.reverse option (see below) reverses the meaning
+  of this list.
+- start_alt - applications on this list start with the alternative group
+  (usually Russian) selected.
+- alt_group1
+  alt_group2
+  alt_group3
+  alt_group4 - specify that applications on this list should use the
+  alternative group indicated by the number instead of the one specified
+  by XXkb.group.alt.
+
+<Criterion> can be wm_class_class, wm_class_name, wm_name, or property.
+xxkb distinguishes applications by their properties: WM_CLASS or WM_NAME.
+WM_CLASS itself has two components, res_class and res_name. <Criterion>
+specifies which properties (or components) are used to identify a window.
+  The property criterion means that the presence of a property named in
+<list> is checked. For example, an application window embedded in the KDE
+tray always has the _KDE_NET_WM_SYSTEM_TRAY_WINDOW_FOR property; its
+presence can be used to identify and ignore such windows.
+  Note that in multi-window applications, all windows usually share the
+same WM_CLASS:res_class but have different WM_CLASS:res_name values.
+WM_NAME tells the window manager what title to display in the title bar,
+and may change between invocations (for example, to show the name of the
+document being edited or viewed).
+  Therefore:
+- it is best to identify applications by WM_CLASS:res_class
+  (criterion: wm_class_class);
+- WM_CLASS:res_name (criterion: wm_class_name) can be used for fine-tuning
+  when only certain windows (menus or dialogs) of an application should
+  be selected;
+- WM_NAME (criterion: wm_name) should be used only as a last resort if a
+  window has no WM_CLASS.
+  Remember that you can inspect a window's WM_CLASS and/or WM_NAME using
+the xprop command.
+
+  By default, the lists are empty.
+  A list is simply a sequence of words (without quotes, separated by
+spaces or tabs). The wildcard '*' can be used in words.
+Long lists can be continued on subsequent lines using '\'.
+For example:
+XXkb.app_list.wm_name.ignore: Fvwm* *clock \
+                              Xman
+XXkb.ignore.reverse - determines whether windows in the ignore lists are
+to be ignored or, conversely, monitored.
+  Default: no. Thus, lists with the ignore action identify windows to
+ignore, as the name suggests.
+  If this parameter is yes, the same lists instead specify the windows
+to monitor, and all other windows are ignored.
+
+CONTROLS DURING OPERATION.
+
+  While xxkb is running, you can switch the keyboard state using the
+switching key defined in the XKB configuration files.
+  Remember that if two_state mode is enabled and there are more than two
+groups, the key switches between the base and alternative groups.
+
+Mouse buttons
+
+  Left button - equivalent to the switching key. Changes the group in
+the focused window.
+  Right button - if two_state mode is enabled, changes the alternative
+group (and the current keyboard state). Otherwise, it acts like the left
+button.
+  Middle button - terminates xxkb when clicked in the main window. When
+clicked on a window button, removes that button (if button_delete is
+enabled) and removes the window from the monitored list (if
+button_delete_and_forget is also enabled).
+
+  If Control, Shift, or both are held down during a mouse click, xxkb adds
+the application to one of the ignore lists (app_list). Thus, the next time
+the application is launched, xxkb will no longer monitor it.
+  The list is selected as follows:
+- Control-click - add the application to the wm_class_class list;
+- Shift-click - add the application to the wm_name list;
+- Control-Shift-click - add it to the wm_class_name list.
+  If the corresponding property (WM_CLASS or WM_NAME) is absent from the
+window, xxkb sounds a bell and, of course, adds nothing.
+  The updated list is automatically written to the user's configuration
+file, ~/.xxkbrc. (If you use this feature, inspect the resulting
+configuration file from time to time, just in case. xxkb does not detect
+duplicate application names and certainly does not insert wildcards into
+names automatically.)
+
+-------
+Ivan Pascal
+pascal@tsu.ru
