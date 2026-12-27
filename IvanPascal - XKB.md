@@ -1,4 +1,4 @@
-# Introduction
+# Introduction <!-- omit in toc --> 
 
 This document is a transcription in MD of pages written by Ivan Pascal http://pascal.tsu.ru/en/xkb/ - archived at : https://web.archive.org/web/20190724015820/http://pascal.tsu.ru/en/xkb/ (the archiving dates range from 2004 to 2019).
 
@@ -15,189 +15,187 @@ If you have any comment about what Ivan Pascal wrote, maybe I can add a special 
 > [!note]
 > Ivan Pascal wrote this text for FreeBSD operating system.
 
-# Table of content
+# Table of content <!-- omit in toc --> 
 
-- [Introduction](#introduction)
-- [Table of content](#table-of-content)
-- [How to configure XKB](#how-to-configure-xkb)
-  - [The XKB 'database'](#the-xkb-database)
-  - [Three methods to describe XKB full configuration.](#three-methods-to-describe-xkb-full-configuration)
-    - [The first method.](#the-first-method)
-    - [The second method](#the-second-method)
-    - [The third method](#the-third-method)
-  - [Some suggestions](#some-suggestions)
-- [One another way to describe XKB configuration](#one-another-way-to-describe-xkb-configuration)
-  - [This file format](#this-file-format)
-  - [XKB configuration components](#xkb-configuration-components)
-  - [Initial value for `modifiers` set](#initial-value-for-modifiers-set)
-  - [Initial value for control flags set](#initial-value-for-control-flags-set)
-  - [Modifiers that must be ignored in GrabKey mode](#modifiers-that-must-be-ignored-in-grabkey-mode)
-  - [List of 'internal modifiers'](#list-of-internal-modifiers)
-  - [Group 'adjust method'](#group-adjust-method)
-  - [Bell parameters](#bell-parameters)
-  - [Some timeouts](#some-timeouts)
-  - [Parameters of 'mouse cursor acceleration'.](#parameters-of-mouse-cursor-acceleration)
-  - [Switch on/off AccessX 'sound indication' modes](#switch-onoff-accessx-sound-indication-modes)
-- [Some words about XKB internals](#some-words-about-xkb-internals)
-  - [The basic terms - codes and symbols](#the-basic-terms---codes-and-symbols)
-  - [Two parts of XKB and compatibility problem](#two-parts-of-xkb-and-compatibility-problem)
-  - [Symbols table](#symbols-table)
-  - [Actions table](#actions-table)
-  - [XKB state: current group number](#xkb-state-current-group-number)
-  - ["Keeping in range" methods for group number](#keeping-in-range-methods-for-group-number)
-  - [Modifiers](#modifiers)
-  - [XKB state: modifiers](#xkb-state-modifiers)
-  - [Shift level calculation - Key types](#shift-level-calculation---key-types)
-  - [What other data each keycode description has](#what-other-data-each-keycode-description-has)
-    - [Keep group number in range method](#keep-group-number-in-range-method)
-    - [Key behavior](#key-behavior)
-    - [Exceptions set](#exceptions-set)
-    - [Real and virtual modifiers](#real-and-virtual-modifiers)
-  - [XKB state : control flags (XKB Controls)](#xkb-state--control-flags-xkb-controls)
-  - [Indicators](#indicators)
-  - [Compatibility table](#compatibility-table)
-- [Few other terms](#few-other-terms)
-  - [Radio Groups](#radio-groups)
-  - [Overlay group](#overlay-group)
-  - [AccessX - Additional services for physically impaired persons](#accessx---additional-services-for-physically-impaired-persons)
-  - [Mouse emulation](#mouse-emulation)
-  - [Bell features extension](#bell-features-extension)
-- [XKB configuration files](#xkb-configuration-files)
-  - [Common notes about XKB configuration files language](#common-notes-about-xkb-configuration-files-language)
-    - [Statements that are common for all file types](#statements-that-are-common-for-all-file-types)
-      - [`include` statement](#include-statement)
-      - [Merge mode](#merge-mode)
-      - [More details about `include` statement](#more-details-about-include-statement)
-  - [Common structure of XKB configuration files](#common-structure-of-xkb-configuration-files)
-    - [Simple configuration](#simple-configuration)
-    - [Set of simple sections](#set-of-simple-sections)
-    - [File types](#file-types)
-    - [Flags](#flags)
-    - [Set of complex sections](#set-of-complex-sections)
-  - [File of type `xkb_keycodes`](#file-of-type-xkb_keycodes)
-    - [Variable Declaration](#variable-declaration)
-    - [Key Name Declaration](#key-name-declaration)
-    - [Key Alias Declaration](#key-alias-declaration)
-    - [Indicator Name Declaration](#indicator-name-declaration)
-    - [Example of a file of type xkb\_keycodes](#example-of-a-file-of-type-xkb_keycodes)
-  - [The `xkb_types` type file](#the-xkb_types-type-file)
-    - [Virtual modifiers declaration](#virtual-modifiers-declaration)
-    - [Key type description](#key-type-description)
-      - [`modifiers`](#modifiers-1)
-      - [`map[...]`](#map)
-      - [`level_name[...]`](#level_name)
-      - [`preserve[...]`](#preserve)
-    - [Predefined types](#predefined-types)
-  - [The `xkb_compat` type files](#the-xkb_compat-type-files)
-    - [Virtual modifier declaration](#virtual-modifier-declaration)
-    - [Interpretation description](#interpretation-description)
-      - [`useModMapMods`](#usemodmapmods)
-      - [`repeat` and `locking`](#repeat-and-locking)
-      - [`virtualModifier`](#virtualmodifier)
-      - [`action`](#action)
-    - [Group number to modifier mapping](#group-number-to-modifier-mapping)
-    - [Indicator behavior description](#indicator-behavior-description)
-      - [modifiers, groups and controls](#modifiers-groups-and-controls)
-      - [`whichModState` and `whichGroupState`](#whichmodstate-and-whichgroupstate)
-      - [`allowExplicit`](#allowexplicit)
-      - [`drivesKeyboard`](#driveskeyboard)
-      - [`index`](#index)
-    - [Defaults declaration](#defaults-declaration)
-  - [The `xkb_symbols` type file](#the-xkb_symbols-type-file)
-    - [Declaration in xkb\_symbols type file](#declaration-in-xkb_symbols-type-file)
-    - [Virtual modifier declaration](#virtual-modifier-declaration-1)
-    - [Group name declaration](#group-name-declaration)
-    - [Key description](#key-description)
-      - [`type`](#type)
-      - [`locks`](#locks)
-      - [`repeat`](#repeat)
-      - [`groupswrap`, `groupsclamp`, \`groupsredirect](#groupswrap-groupsclamp-groupsredirect)
-      - [`radiogroup` and `allownone`](#radiogroup-and-allownone)
-      - [`overlay1` and `overlay2`](#overlay1-and-overlay2)
-      - [`permanent...`](#permanent)
-      - [`vmods`](#vmods)
-      - [symbols](#symbols)
-      - [`actions`](#actions)
-      - [`[...]` only.](#-only)
-    - ['Set of exceptions'](#set-of-exceptions)
-    - [The real modifiers binding description](#the-real-modifiers-binding-description)
-    - [Defaults declaration.](#defaults-declaration-1)
-  - [Actions description](#actions-description)
-    - [Actions description in common](#actions-description-in-common)
-    - [Actions for the XKB state change](#actions-for-the-xkb-state-change)
-      - [Modifiers change](#modifiers-change)
-      - [Group number change](#group-number-change)
-      - [Control flags (XKB Controls) change](#control-flags-xkb-controls-change)
-      - [ISO\_Lock action](#iso_lock-action)
-    - [Actions for mouse events emulation](#actions-for-mouse-events-emulation)
-      - [Cursor movement](#cursor-movement)
-      - [Mouse buttons press](#mouse-buttons-press)
-      - [Mouse buttons press with locking](#mouse-buttons-press-with-locking)
-      - [A "defaul button" choice](#a-defaul-button-choice)
-    - [Other actions](#other-actions)
-      - [Message sending](#message-sending)
-      - [Another key press emulation](#another-key-press-emulation)
-      - [X-server termination](#x-server-termination)
-      - [Screen switching](#screen-switching)
-      - [Pressing buttons of another device served by XKB](#pressing-buttons-of-another-device-served-by-xkb)
-    - ["Special" actions](#special-actions)
-      - ["Empty action"](#empty-action)
-      - ["Raw" action](#raw-action)
-    - [Defaults declaration](#defaults-declaration-2)
-- [Examples of modifying the XKB configuration](#examples-of-modifying-the-xkb-configuration)
-  - [Where shall we experiment ?](#where-shall-we-experiment-)
-  - ["First method"](#first-method)
-  - ["Second method"](#second-method)
-  - ["Third method"](#third-method)
-  - [Example 1 - A new type for the Enter key](#example-1---a-new-type-for-the-enter-key)
-  - [Example 2 - Adding a new "old" keyboard layout](#example-2---adding-a-new-old-keyboard-layout)
-  - [Example 3 - "Variations on a theme" - "Russian/Latin" switches (and once again "Russian")](#example-3---variations-on-a-theme---russianlatin-switches-and-once-again-russian)
-    - [First method - simple and inconvenient](#first-method---simple-and-inconvenient)
-    - [Second method (using a modifier)](#second-method-using-a-modifier)
-    - [Third method (using an additional group-number variable)](#third-method-using-an-additional-group-number-variable)
-    - ["Final chord" - "detaching" from scan codes](#final-chord---detaching-from-scan-codes)
-  - [Example 4 - A few more "switches"](#example-4---a-few-more-switches)
-    - [First variant - "dedicated scan codes"](#first-variant---dedicated-scan-codes)
-    - [Second variant - "overlays"](#second-variant---overlays)
-- [Why doesn't Russification through XKB work ?](#why-doesnt-russification-through-xkb-work-)
-  - [Who is to blame ?](#who-is-to-blame-)
-    - [What are "Russian letters" ?](#what-are-russian-letters-)
-    - [Xlib procedures for converting codes](#xlib-procedures-for-converting-codes)
-    - [What does it mean - to "set the locale" ?](#what-does-it-mean---to-set-the-locale-)
-    - [`X`'s `setlocale()`](#xs-setlocale)
-    - ["Correct" and "incorrect" programs](#correct-and-incorrect-programs)
-    - [Why do other methods of Russification work ?](#why-do-other-methods-of-russification-work-)
-    - [Why are the "wrong letters" sometimes entered ?](#why-are-the-wrong-letters-sometimes-entered-)
-  - [What to do ?](#what-to-do-)
-    - [System configuration](#system-configuration)
-  - [What to do with "incorrect" programs ?](#what-to-do-with-incorrect-programs-)
-    - [Programs in "source code"](#programs-in-source-code)
-    - [Multilingual programs](#multilingual-programs)
-    - [Programs "in binaries"](#programs-in-binaries)
-    - [Methods of "crude hacking"](#methods-of-crude-hacking)
-      - [First method - the worst one](#first-method---the-worst-one)
-      - [Second method - much better](#second-method---much-better)
-      - [Third method - the most correct one](#third-method---the-most-correct-one)
-- [Programs related to XKB](#programs-related-to-xkb)
-  - [`xkbcomp`](#xkbcomp)
-  - [`setxkbmap`](#setxkbmap)
-  - [`xmodmap`](#xmodmap)
-  - [`xkbwatch`](#xkbwatch)
-  - [`xkbvleds` and `mxkbledpanel`](#xkbvleds-and-mxkbledpanel)
-  - [`xkbevd` and `xkbbell`](#xkbevd-and-xkbbell)
-  - [`xkbprint`](#xkbprint)
-  - [A program for editing layouts - xkeycaps](#a-program-for-editing-layouts---xkeycaps)
-  - [Indicator-switchers](#indicator-switchers)
-    - [`kkb`](#kkb)
-    - [FvwmKb](#fvwmkb)
-    - [fookb](#fookb)
-    - [xxkb](#xxkb)
+- [1. How to configure XKB](#1-how-to-configure-xkb)
+  - [1.1. The XKB 'database'](#11-the-xkb-database)
+  - [1.2. Three methods to describe XKB full configuration.](#12-three-methods-to-describe-xkb-full-configuration)
+    - [1.2.1. The first method.](#121-the-first-method)
+    - [1.2.2. The second method](#122-the-second-method)
+    - [1.2.3. The third method](#123-the-third-method)
+  - [1.3. Some suggestions](#13-some-suggestions)
+- [2. One another way to describe XKB configuration](#2-one-another-way-to-describe-xkb-configuration)
+  - [2.1. This file format](#21-this-file-format)
+  - [2.2. XKB configuration components](#22-xkb-configuration-components)
+  - [2.3. Initial value for `modifiers` set](#23-initial-value-for-modifiers-set)
+  - [2.4. Initial value for control flags set](#24-initial-value-for-control-flags-set)
+  - [2.5. Modifiers that must be ignored in GrabKey mode](#25-modifiers-that-must-be-ignored-in-grabkey-mode)
+  - [2.6. List of 'internal modifiers'](#26-list-of-internal-modifiers)
+  - [2.7. Group 'adjust method'](#27-group-adjust-method)
+  - [2.8. Bell parameters](#28-bell-parameters)
+  - [2.9. Some timeouts](#29-some-timeouts)
+  - [2.10. Parameters of 'mouse cursor acceleration'.](#210-parameters-of-mouse-cursor-acceleration)
+  - [2.11. Switch on/off AccessX 'sound indication' modes](#211-switch-onoff-accessx-sound-indication-modes)
+- [3. Some words about XKB internals](#3-some-words-about-xkb-internals)
+  - [3.1. The basic terms - codes and symbols](#31-the-basic-terms---codes-and-symbols)
+  - [3.2. Two parts of XKB and compatibility problem](#32-two-parts-of-xkb-and-compatibility-problem)
+  - [3.3. Symbols table](#33-symbols-table)
+  - [3.4. Actions table](#34-actions-table)
+  - [3.5. XKB state: current group number](#35-xkb-state-current-group-number)
+  - [3.6. "Keeping in range" methods for group number](#36-keeping-in-range-methods-for-group-number)
+  - [3.7. Modifiers](#37-modifiers)
+  - [3.8. XKB state: modifiers](#38-xkb-state-modifiers)
+  - [3.9. Shift level calculation - Key types](#39-shift-level-calculation---key-types)
+  - [3.10. What other data each keycode description has](#310-what-other-data-each-keycode-description-has)
+    - [3.10.1. Keep group number in range method](#3101-keep-group-number-in-range-method)
+    - [3.10.2. Key behavior](#3102-key-behavior)
+    - [3.10.3. Exceptions set](#3103-exceptions-set)
+    - [3.10.4. Real and virtual modifiers](#3104-real-and-virtual-modifiers)
+  - [3.11. XKB state : control flags (XKB Controls)](#311-xkb-state--control-flags-xkb-controls)
+  - [3.12. Indicators](#312-indicators)
+  - [3.13. Compatibility table](#313-compatibility-table)
+- [4. Few other terms](#4-few-other-terms)
+  - [4.1. Radio Groups](#41-radio-groups)
+  - [4.2. Overlay group](#42-overlay-group)
+  - [4.3. AccessX - Additional services for physically impaired persons](#43-accessx---additional-services-for-physically-impaired-persons)
+  - [4.4. Mouse emulation](#44-mouse-emulation)
+  - [4.5. Bell features extension](#45-bell-features-extension)
+- [5. XKB configuration files](#5-xkb-configuration-files)
+  - [5.1. Common notes about XKB configuration files language](#51-common-notes-about-xkb-configuration-files-language)
+    - [5.1.1. Statements that are common for all file types](#511-statements-that-are-common-for-all-file-types)
+      - [5.1.1.1. `include` statement](#5111-include-statement)
+      - [5.1.1.2. Merge mode](#5112-merge-mode)
+      - [5.1.1.3. More details about `include` statement](#5113-more-details-about-include-statement)
+  - [5.2. Common structure of XKB configuration files](#52-common-structure-of-xkb-configuration-files)
+    - [5.2.1. Simple configuration](#521-simple-configuration)
+    - [5.2.2. Set of simple sections](#522-set-of-simple-sections)
+    - [5.2.3. File types](#523-file-types)
+    - [5.2.4. Flags](#524-flags)
+    - [5.2.5. Set of complex sections](#525-set-of-complex-sections)
+  - [5.3. File of type `xkb_keycodes`](#53-file-of-type-xkb_keycodes)
+    - [5.3.1. Variable Declaration](#531-variable-declaration)
+    - [5.3.2. Key Name Declaration](#532-key-name-declaration)
+    - [5.3.3. Key Alias Declaration](#533-key-alias-declaration)
+    - [5.3.4. Indicator Name Declaration](#534-indicator-name-declaration)
+    - [5.3.5. Example of a file of type xkb\_keycodes](#535-example-of-a-file-of-type-xkb_keycodes)
+  - [5.4. The `xkb_types` type file](#54-the-xkb_types-type-file)
+    - [5.4.1. Virtual modifiers declaration](#541-virtual-modifiers-declaration)
+    - [5.4.2. Key type description](#542-key-type-description)
+      - [5.4.2.1. `modifiers`](#5421-modifiers)
+      - [5.4.2.2. `map[...]`](#5422-map)
+      - [5.4.2.3. `level_name[...]`](#5423-level_name)
+      - [5.4.2.4. `preserve[...]`](#5424-preserve)
+    - [5.4.3. Predefined types](#543-predefined-types)
+  - [5.5. The `xkb_compat` type files](#55-the-xkb_compat-type-files)
+    - [5.5.1. Virtual modifier declaration](#551-virtual-modifier-declaration)
+    - [5.5.2. Interpretation description](#552-interpretation-description)
+      - [5.5.2.1. `useModMapMods`](#5521-usemodmapmods)
+      - [5.5.2.2. `repeat` and `locking`](#5522-repeat-and-locking)
+      - [5.5.2.3. `virtualModifier`](#5523-virtualmodifier)
+      - [5.5.2.4. `action`](#5524-action)
+    - [5.5.3. Group number to modifier mapping](#553-group-number-to-modifier-mapping)
+    - [5.5.4. Indicator behavior description](#554-indicator-behavior-description)
+      - [5.5.4.1. modifiers, groups and controls](#5541-modifiers-groups-and-controls)
+      - [5.5.4.2. `whichModState` and `whichGroupState`](#5542-whichmodstate-and-whichgroupstate)
+      - [5.5.4.3. `allowExplicit`](#5543-allowexplicit)
+      - [5.5.4.4. `drivesKeyboard`](#5544-driveskeyboard)
+      - [5.5.4.5. `index`](#5545-index)
+    - [5.5.5. Defaults declaration](#555-defaults-declaration)
+  - [5.6. The `xkb_symbols` type file](#56-the-xkb_symbols-type-file)
+    - [5.6.1. Declaration in xkb\_symbols type file](#561-declaration-in-xkb_symbols-type-file)
+    - [5.6.2. Virtual modifier declaration](#562-virtual-modifier-declaration)
+    - [5.6.3. Group name declaration](#563-group-name-declaration)
+    - [5.6.4. Key description](#564-key-description)
+      - [5.6.4.1. `type`](#5641-type)
+      - [5.6.4.2. `locks`](#5642-locks)
+      - [5.6.4.3. `repeat`](#5643-repeat)
+      - [5.6.4.4. `groupswrap`, `groupsclamp`, \`groupsredirect](#5644-groupswrap-groupsclamp-groupsredirect)
+      - [5.6.4.5. `radiogroup` and `allownone`](#5645-radiogroup-and-allownone)
+      - [5.6.4.6. `overlay1` and `overlay2`](#5646-overlay1-and-overlay2)
+      - [5.6.4.7. `permanent...`](#5647-permanent)
+      - [5.6.4.8. `vmods`](#5648-vmods)
+      - [5.6.4.9. symbols](#5649-symbols)
+      - [5.6.4.10. `actions`](#56410-actions)
+      - [5.6.4.11. `[...]` only.](#56411--only)
+    - [5.6.5. 'Set of exceptions'](#565-set-of-exceptions)
+    - [5.6.6. The real modifiers binding description](#566-the-real-modifiers-binding-description)
+    - [5.6.7. Defaults declaration.](#567-defaults-declaration)
+  - [5.7. Actions description](#57-actions-description)
+    - [5.7.1. Actions description in common](#571-actions-description-in-common)
+    - [5.7.2. Actions for the XKB state change](#572-actions-for-the-xkb-state-change)
+      - [5.7.2.1. Modifiers change](#5721-modifiers-change)
+      - [5.7.2.2. Group number change](#5722-group-number-change)
+      - [5.7.2.3. Control flags (XKB Controls) change](#5723-control-flags-xkb-controls-change)
+      - [5.7.2.4. ISO\_Lock action](#5724-iso_lock-action)
+    - [5.7.3. Actions for mouse events emulation](#573-actions-for-mouse-events-emulation)
+      - [5.7.3.1. Cursor movement](#5731-cursor-movement)
+      - [5.7.3.2. Mouse buttons press](#5732-mouse-buttons-press)
+      - [5.7.3.3. Mouse buttons press with locking](#5733-mouse-buttons-press-with-locking)
+      - [5.7.3.4. A "defaul button" choice](#5734-a-defaul-button-choice)
+    - [5.7.4. Other actions](#574-other-actions)
+      - [5.7.4.1. Message sending](#5741-message-sending)
+      - [5.7.4.2. Another key press emulation](#5742-another-key-press-emulation)
+      - [5.7.4.3. X-server termination](#5743-x-server-termination)
+      - [5.7.4.4. Screen switching](#5744-screen-switching)
+      - [5.7.4.5. Pressing buttons of another device served by XKB](#5745-pressing-buttons-of-another-device-served-by-xkb)
+    - [5.7.5. "Special" actions](#575-special-actions)
+      - [5.7.5.1. "Empty action"](#5751-empty-action)
+      - [5.7.5.2. "Raw" action](#5752-raw-action)
+    - [5.7.6. Defaults declaration](#576-defaults-declaration)
+- [6. Examples of modifying the XKB configuration](#6-examples-of-modifying-the-xkb-configuration)
+  - [6.1. Where shall we experiment ?](#61-where-shall-we-experiment-)
+  - [6.2. "First method"](#62-first-method)
+  - [6.3. "Second method"](#63-second-method)
+  - [6.4. "Third method"](#64-third-method)
+  - [6.5. Example 1 - A new type for the Enter key](#65-example-1---a-new-type-for-the-enter-key)
+  - [6.6. Example 2 - Adding a new "old" keyboard layout](#66-example-2---adding-a-new-old-keyboard-layout)
+  - [6.7. Example 3 - "Variations on a theme" - "Russian/Latin" switches (and once again "Russian")](#67-example-3---variations-on-a-theme---russianlatin-switches-and-once-again-russian)
+    - [6.7.1. First method - simple and inconvenient](#671-first-method---simple-and-inconvenient)
+    - [6.7.2. Second method (using a modifier)](#672-second-method-using-a-modifier)
+    - [6.7.3. Third method (using an additional group-number variable)](#673-third-method-using-an-additional-group-number-variable)
+    - [6.7.4. "Final chord" - "detaching" from scan codes](#674-final-chord---detaching-from-scan-codes)
+  - [6.8. Example 4 - A few more "switches"](#68-example-4---a-few-more-switches)
+    - [6.8.1. First variant - "dedicated scan codes"](#681-first-variant---dedicated-scan-codes)
+    - [6.8.2. Second variant - "overlays"](#682-second-variant---overlays)
+- [7. Why doesn't Russification through XKB work ?](#7-why-doesnt-russification-through-xkb-work-)
+  - [7.1. Who is to blame ?](#71-who-is-to-blame-)
+    - [7.1.1. What are "Russian letters" ?](#711-what-are-russian-letters-)
+    - [7.1.2. Xlib procedures for converting codes](#712-xlib-procedures-for-converting-codes)
+    - [7.1.3. What does it mean - to "set the locale" ?](#713-what-does-it-mean---to-set-the-locale-)
+    - [7.1.4. `X`'s `setlocale()`](#714-xs-setlocale)
+    - [7.1.5. "Correct" and "incorrect" programs](#715-correct-and-incorrect-programs)
+    - [7.1.6. Why do other methods of Russification work ?](#716-why-do-other-methods-of-russification-work-)
+    - [7.1.7. Why are the "wrong letters" sometimes entered ?](#717-why-are-the-wrong-letters-sometimes-entered-)
+  - [7.2. What to do ?](#72-what-to-do-)
+    - [7.2.1. System configuration](#721-system-configuration)
+  - [7.3. What to do with "incorrect" programs ?](#73-what-to-do-with-incorrect-programs-)
+    - [7.3.1. Programs in "source code"](#731-programs-in-source-code)
+    - [7.3.2. Multilingual programs](#732-multilingual-programs)
+    - [7.3.3. Programs "in binaries"](#733-programs-in-binaries)
+    - [7.3.4. Methods of "crude hacking"](#734-methods-of-crude-hacking)
+      - [7.3.4.1. First method - the worst one](#7341-first-method---the-worst-one)
+      - [7.3.4.2. Second method - much better](#7342-second-method---much-better)
+      - [7.3.4.3. Third method - the most correct one](#7343-third-method---the-most-correct-one)
+- [8. Programs related to XKB](#8-programs-related-to-xkb)
+  - [8.1. `xkbcomp`](#81-xkbcomp)
+  - [8.2. `setxkbmap`](#82-setxkbmap)
+  - [8.3. `xmodmap`](#83-xmodmap)
+  - [8.4. `xkbwatch`](#84-xkbwatch)
+  - [8.5. `xkbvleds` and `mxkbledpanel`](#85-xkbvleds-and-mxkbledpanel)
+  - [8.6. `xkbevd` and `xkbbell`](#86-xkbevd-and-xkbbell)
+  - [8.7. `xkbprint`](#87-xkbprint)
+  - [8.8. A program for editing layouts - xkeycaps](#88-a-program-for-editing-layouts---xkeycaps)
+  - [8.9. Indicator-switchers](#89-indicator-switchers)
+    - [8.9.1. `kkb`](#891-kkb)
+    - [8.9.2. FvwmKb](#892-fvwmkb)
+    - [8.9.3. fookb](#893-fookb)
+    - [8.9.4. xxkb](#894-xxkb)
 
-# How to configure XKB
+# 1. How to configure XKB
 
 *Source : http://pascal.tsu.ru/en/xkb/setup.html*
 
-## The XKB 'database'
+## 1.1. The XKB 'database'
 
 At the Xserver start its keyboard module XKB reads all needed data from text files that are the `database` of the XKB configuration.
 
@@ -260,11 +258,11 @@ xkb_symbols "pc101" {...}; default xkb_symbols "pc101euro" {...}; xkb_symbols "p
 
 This means that if one specifies only a file name, this section from the file will be used.
 
-## Three methods to describe XKB full configuration.
+## 1.2. Three methods to describe XKB full configuration.
 
 All components needed for XKB configuration can be described in the Keyboard section of the X server config file.
 
-### The first method.
+### 1.2.1. The first method.
 
 The first way is to specify explicitly every component. For example
 
@@ -292,7 +290,7 @@ That means (as you guess) that some other description must be inserted from spec
 
 So the full description can include data from many other files besides files you explicitly specify in the X server configuration file.
 
-### The second method
+### 1.2.2. The second method
 
 You can specify the full set of components by one name. Such components sets are named `keymaps` and like single components are placed in separate files (that can contain any number of sections) in `{XKBROOT}/keymap` directory.
 
@@ -318,7 +316,7 @@ Option "XkbKeymap" "xfree86(ru)"
 
 Unfortunately this method is very unflexible. Since XKB ignores all other options when an XkbKeymap option is found, you can't 'tune' a single component in the X server configuration file.
 
-### The third method
+### 1.2.3. The third method
 
 And here is the third method that differs from the two previous methods.
 
@@ -399,7 +397,7 @@ that means XKB has to
 
 By the way, you can find descriptions - what meaning has what option and what Models and Layouts are defined in Rules (and what they mean) in xfree86.lst file (or another *.lst file if you use no xfree86 rules) that is placed in the same directory `{XKBROOT}/rules`.
 
-## Some suggestions
+## 1.3. Some suggestions
 
 These suggestions were written for Russian users, so all examples assume that the needed language (alphabet) is Russian. Also note that the Cyrillic (Russian) alphabet is very different from Latin one, so in Russian 'symbols map' Latin and Cyrillic are placed in different XKB 'symbols group' and so russian users need a special 'group_switch' key to switch between these groups.
 
@@ -494,7 +492,7 @@ If you additionally want to change the behavior of other control keys (that in t
 XkbSymbols "en_US(pc101)+ru+group(shift_toggle)+ctrl(ctrl_ac)"
 ```
 
-# One another way to describe XKB configuration
+# 2. One another way to describe XKB configuration
 
 *Source : http://pascal.tsu.ru/en/xkb/config.html*
 
@@ -506,7 +504,7 @@ There are one another way to describe XKB configuration. But in XFree it isn't u
 The additional configure file must be placed in `{XRoot}/lib/X11/xkb` directory and has name `X<digit>-config.keyboard`
 where `<digit>` is display number (usually `X0-config.keyboard`)
 
-## This file format
+## 2.1. This file format
 
 First of all note all statements in this file looks like C language assignment statement
 
@@ -545,7 +543,7 @@ Also this file can use some variants of assignment statement. If statement defin
 
 In this file you can specify...
 
-## XKB configuration components
+## 2.2. XKB configuration components
 
 ```c
 rules = "..." model = "..." layout = "..." variant = "..." options = "..." keymap = "..." keycodes = "..." geometry = "..." types = "..." compat = "..." symbols = "..." (or symbolstouse = "...")
@@ -555,7 +553,7 @@ They describe the same options that in general Xserver configure file `XF86Confi
 
 Remind that 'additional configuration file' can be composed for each display separately. So it makes sense to use here components (or rules/model/layout/etc.) that for this display are differ from 'general' (from XF86Config). Of course all such options here have bigger priority and overrides corresponding options from Xserver configuration file.
 
-## Initial value for [`modifiers`](#modifiers) set
+## 2.3. Initial value for [`modifiers`](#modifiers) set
 
 ```c
 modifiers [ = | -= | += ] modifier1 + modifier2 + ...
@@ -567,7 +565,7 @@ As I told above in this statement "variants of assignment" can be used - `-=` - 
 
 (It need to be mentioned that by default at server start this modifiers set is empty. So operation '+=' or '=' only makes sense. And their actions in this case have no differences.)
 
-## Initial value for [control flags](#xkb-state-control-flags-xkb-controls) set
+## 2.4. Initial value for [control flags](#xkb-state-control-flags-xkb-controls) set
 
 ```c
 controls [ = | -= | += ] flag1 + flag2 + ...
@@ -617,13 +615,13 @@ As in previous statement operation can be remove/add/replace ('-='/'+='/'=').
 
     > switch on several modes of AccessX (for Physically Impaired Persons).
 
-## Modifiers that must be ignored in GrabKey mode
+## 2.5. Modifiers that must be ignored in GrabKey mode
 
 ```c
 ignorelockmods [ -= | += | = ] modifier1 + modifier2 + ... (or ignorelockmodifiers ...)
 ```
 
-## List of 'internal modifiers'
+## 2.6. List of 'internal modifiers'
 
 ```c
 internalmods [ -= | += | = ] modifier1 + modifier2 + ... (or internalmodifiers ...)
@@ -631,7 +629,7 @@ internalmods [ -= | += | = ] modifier1 + modifier2 + ... (or internalmodifiers .
 
 This is modifiers set that must be used inside Xserver (for 'action' selection if exists) and must not be reported to client applications in keyboard events
 
-## Group ['adjust method'](#keeping-in-range-methods-for-group-number)
+## 2.7. Group ['adjust method'](#keeping-in-range-methods-for-group-number)
 
 ```c
 groups = [ wrap | clamp | number ] (or outofrangegroups ...)
@@ -645,7 +643,7 @@ So redirect method can be specified in form
 groups = group_number
 ```
 
-## Bell parameters
+## 2.8. Bell parameters
 
 ```c
 bell = number (or bellvolume = number ) bellpitch = number bellduration = number click = number (or clickvolume = number )
@@ -661,7 +659,7 @@ bell = [ on | off ] click = [ on | off ]
 
 that means (as easy to guess) that these signals must be switched on/off. If command is "to switch on signal" without any volume the volume assumed 100.
 
-## Some timeouts
+## 2.9. Some timeouts
 
 - **`repeatdelay = number`**
 
@@ -683,7 +681,7 @@ that means (as easy to guess) that these signals must be switched on/off. If com
 
     > delay (in seconds) after what AccessX mode will be switched off automatically. This parameter have sense if corresponding 'control flag' is up - (`controls += ... accessxtimeout ...`)
 
-## Parameters of 'mouse cursor acceleration'.
+## 2.10. Parameters of 'mouse cursor acceleration'.
 
 - **`mousekeysdelay = number`**
 
@@ -706,7 +704,7 @@ that means (as easy to guess) that these signals must be switched on/off. If com
     > acceleration 'curve Factor' ( in accelerated mode cursor speed grows from initial value to maximun not linear but as X^(1 + curve/1000). \
     > If `mousekeyscurve = 0` than growth is linear)
 
-## Switch on/off AccessX 'sound indication' modes
+## 2.11. Switch on/off AccessX 'sound indication' modes
 
 ```c
 accessxtimeoutctrlson [ -= | += | = ] option1 + option2 + ... (or axtctrlson ...) 
@@ -717,7 +715,7 @@ here 'options' can be - slowkeyspress, slowkeysaccept, feature, slowwarn, indica
 
 For more details about these modes see documentation (XKBlib) from XFree86 distributive.
 
-# Some words about XKB internals
+# 3. Some words about XKB internals
 
 *Source : http://pascal.tsu.ru/en/xkb/internals.html*
 
@@ -744,7 +742,7 @@ For more details about these modes see documentation (XKBlib) from XFree86 distr
 - [Mouse events emulation.](#mouse-emulation)
 - [Bell features extension.](#bell-features-extension)
 
-## The basic terms - codes and symbols
+## 3.1. The basic terms - codes and symbols
 
 The main XKB module function is convertion of the pressed keys scan-codes to the symbol codes.
 
@@ -752,7 +750,7 @@ In the XKB documentation scan-codes are named `keycodes` and the symbols codes a
 
 Of course the "symbols" term doesn't mean printable symbol codes only (letters, digits, punctuation, etc.). This term includes "control symbols" (such as Esc, Enter, Backspace, etc.) and codes that can influence to state of XKB itself and so to other symbols choice procedure (alphabet switcher, Control, Shift, Alt, etc.).
 
-## Two parts of XKB and compatibility problem
+## 3.2. Two parts of XKB and compatibility problem
 
 First of all I should tell some words how scan-codes to symbols conversion occurs in the X Window System without XKB module.
 
@@ -782,7 +780,7 @@ Of course such communication is not limited with messages about key press or rel
 
 And even working with old Xlib XKB must react to such requests and commands to allow application work as correctly as possible.
 
-## Symbols table
+## 3.3. Symbols table
 
 What is simbols table that binds symbols with keycodes and modifiers state? Lets look for begining to "traditional" symbols table being used before XKB.
 
@@ -862,7 +860,7 @@ So...
 
 And finally I should say that the number of groups can be from 1 to 4 and number of levels can be up to 64.
 
-## Actions table
+## 3.4. Actions table
 
 Besides "symbols table" keycode can have bound "actions table". This table also can be devided to `group` sub-tables and `levels`.
 
@@ -884,7 +882,7 @@ It is important that if some cell (defined by group and shift level)in action ta
 
 Note that the old keyboard module has not actions mechanism.
 
-## XKB state: current group number
+## 3.5. XKB state: current group number
 
 XKB keeps current group number in "internal state" table.
 
@@ -898,7 +896,7 @@ These variables values can be changed by `actions` bound to appropriate keys (`k
 
 And there is term `effective group` that is sum of all three mentioned variables. This value XKB server part calculates at every key press or release and reports to application in `key event` to allow aplication choose needed symbol. (Of course the same value server uses for `action` choice.)
 
-## "Keeping in range" methods for group number
+## 3.6. "Keeping in range" methods for group number
 
 Of course this sum can be bigger than number of groups are really used in keyboard map. To make from it some reasonable value XKB can use one of three methods:
 
@@ -906,7 +904,7 @@ Of course this sum can be bigger than number of groups are really used in keyboa
 - `Clamp` - if sum is bigger than highest group it will be replaced with "last group number", if sum less than one the first group will be used.
 - `Redirect` - if this method is used it need in XKB state one another value defined - number "where redirect to" (or "what replace with"). If sum is out of bounds this additional value will be used. By the way if this value also is out of bounds XKB will use first group.
 
-## Modifiers
+## 3.7. Modifiers
 
 Besides group number variables "XKB state" contains variables for bit flags that are named modifiers. These flags changes own state when keys like `Shift`, `CapsLock`, `Alt`, `Control`, etc. are pressed or released.
 
@@ -928,7 +926,7 @@ Modifiers has some function:
 - their state is used for indicators state calculation;
 - and since they are used for `action` choice so they influence to all that the `actions` do - group number calculation, other modifiers state changing and so on.
 
-## XKB state: modifiers
+## 3.8. XKB state: modifiers
 
 Like group number modifiers set inside XKB distributed to three variables
 
@@ -940,7 +938,7 @@ These variables values can be changed by `actions`.
 
 And as for group there is term `effective modifiers` that is boolean sum (bitwise OR) of three mentioned variables. Of course since it is boolean addition XKB needn't any additional acts to keep sum in range.
 
-## Shift level calculation - Key types
+## 3.9. Shift level calculation - Key types
 
 XKB doesn't keep `shift level` like group number inside but calculates it from modifiers state every time when need it. And for each key level from modifiers dependence can be different.
 
@@ -954,7 +952,7 @@ When key is pressed XKB takes key type description from sub-table and useing thi
 
 I should note that though key type for each keycode sub-table can be changed flexibly XKB has "basic set" of key types and each keycode has any type as default. Therefore usually one needn't specify key types in keyboard map.
 
-## What other data each keycode description has
+## 3.10. What other data each keycode description has
 
 Besides symbols and actions tables each keycode description has some other variables:
 
@@ -963,7 +961,7 @@ Besides symbols and actions tables each keycode description has some other varia
 - exceptions set;
 - real (modmap) and virtual (vmodmap) modifiers
 
-### Keep group number in range method
+### 3.10.1. Keep group number in range method
 
 Since different keys can have different number of groups it can occur that the `effective group` value legal for whole keyboard map is too big for some particilar keys.
 
@@ -971,7 +969,7 @@ In such case effective group must be corrected especially for current key.
 
 Possible methods are the same as ["global" ones](#keeping-in-range-methods-for-group-number). By default `Wrap` method is used.
 
-### Key behavior
+### 3.10.2. Key behavior
 
 This variable consists of two parts - boolean flags and additional argument. In most cases additional argument is not needed but some flags assume additional numeric value. Of course argument meaning depends on flag meaning.
 
@@ -982,7 +980,7 @@ These flags defines:
 - is this key the member of any [radio group](#radio-groups). For this flag additional argument means radio group identifier.
 - is this key the member of any [overlay group](#overlay-group) There can be only two such group. What group is active in current time can be managed by one of two [XKB control flags](#xkb-state-control-flags-xkb-controls) (names of flags are `Overlay1` and `Overlay2`). So there are two flags in `key behavior` - "is it the member of the first overlay group" and "is it the member of the second overlay group". The additional argument means keycode which will replace this key keycode if the corresponded overlay group is active.
 
-### Exceptions set
+### 3.10.3. Exceptions set
 
 It is bit mask that defines what keycode related data is "specified explicitly" and must not be changed in some cases. The thing is that the X-protocol include commands that allow application change symbol_to_keycode binding in keyboard map inside X-server. Of course these commands changes symbols placement only but doesn't change other data such as action, key behavior or key bound modifiers.
 
@@ -1000,7 +998,7 @@ This mask can forbid
     - `autorepeat` or `lock` flags changes;
     - keycode bound modifiers changes;
 
-### Real and virtual modifiers
+### 3.10.4. Real and virtual modifiers
 
 First of all note that there are two variables for each keycode (`modmap` and `vmodmap`) one variable for real modifier and anoter one for virtual modifiers.
 
@@ -1012,7 +1010,7 @@ But modifiers in the "emulated traditional modifiers set" changes automaticaly a
 
 Also these two variable are used for the virtual_to_real modifier mapping. Remember that the virtual modifier has not any effect while it is not mapped to any real modifier.
 
-## XKB state : control flags (XKB Controls)
+## 3.11. XKB state : control flags (XKB Controls)
 
 Besides group number and modifiers set there is another one set of bit flags in XKB state. But in difference to group and modifiers that are distributed to three variables (`base`, `locked`, `latched`) this set occupate only one variable.
 
@@ -1027,7 +1025,7 @@ These flags are used for
 
 XKB controls (like group number and modifers) can be changed by appropriate [`action`](#actions-table) bound to some keys.
 
-## Indicators
+## 3.12. Indicators
 
 You know that besides key keyboard has some indicator LEDs. These indicators management is XKB duty too.
 
@@ -1045,7 +1043,7 @@ Therefore each indicator description has some flags that defines:
 - is this indicator bound to some keyboard state component or it is used by applications only;
 - and finally, has this indicator "feedback". It means you can make indicator has influence to bound component and request to change indicator state will cause change of component state (modifer state or group number or control flag state).
 
-## Compatibility table
+## 3.13. Compatibility table
 
 As I already mentioned above, XKB needs to solve the "compatibility problem" working with application that aren't XKB-aware and that use traditional protocol requests.
 
@@ -1077,9 +1075,9 @@ Of course XKB can process such requests but the problem is that the XKB has some
 
   I should mention that though `actions` can be specified in keyboard map tables but to place all `actions` in `interpretation` table is "right thing". Since in this table each action is bound to control symbol (not to some position in keycode tables) and XKB moves action from interpretation table to keyboard map at configuration load time so it allow XKB to find most appropriate place for each action. Thus all symbols and actions will be bound to keycode in most correct way.
 
-# Few other terms
+# 4. Few other terms
 
-## Radio Groups
+## 4.1. Radio Groups
 
 XKB module allow to unite some keys to one radio-group. It means that all keys states in such group depends on each other. At one key press all other keys become unpressed.
 
@@ -1089,13 +1087,13 @@ In the same place you can specify one additional property for radio-group that d
 
 XKB allow to have up to 127 radio groups.
 
-## Overlay group
+## 4.2. Overlay group
 
 XKB allow some keys to have alternative scan-code (keycode). It means that in normal state when such key is pressed and keyboard generates its scan-code XKB use this scan-code in usual way. But when overlay mode is switched on XKB replaces this scan-code by alternative one ant then deal with this new code.
 
 Such group of keys that has alternative keycodes is named "overlay group" (or simply overlay). There can be only two such group. The belonging of concrete key to overlay group and alternative keycode itself can be defined in "key behavior".
 
-## AccessX - Additional services for physically impaired persons
+## 4.3. AccessX - Additional services for physically impaired persons
 
 There are people who has limited mobility of hands (fingers) or need to use some devices to access keyboard.
 
@@ -1130,7 +1128,7 @@ And finally, AccessX has special mode of additional sound indication of all even
 
 This mode as the other modes can be switched on/off by corresponded XKB control flag (`AccessXFeedback`). Also sound for separate events can be switched on/off seprately.
 
-## Mouse emulation
+## 4.4. Mouse emulation
 
 The XKB can emulate mouse events by keyboard. It means that it can be configured to produce events about mouse movement and mouse button pressing instead of key press events.
 
@@ -1159,7 +1157,7 @@ Mouse emulation switching on/off and movement mode choice can be performed by tw
 
 I should note that by default all needed actions are described in the XKB configuration and are bound to `NUMPAD` keys. To switch on/off the mouse emulation mode you can use `Shift+NumLock` keys combination.
 
-## Bell features extension
+## 4.5. Bell features extension
 
 It can seems that this part has not relation to keyboard.
 
@@ -1179,9 +1177,9 @@ So application working with XKB can request not simple bell but any sound specif
 
 Of course XKB not only retranslates "sound requests" from applications to juke-box but can request sound for own needs (when it changes own state).
 
-# XKB configuration files
+# 5. XKB configuration files
 
-## Common notes about XKB configuration files language
+## 5.1. Common notes about XKB configuration files language
 
 *Source : http://pascal.tsu.ru/en/xkb/gram-common.html*
 
@@ -1195,7 +1193,7 @@ Numeric constants can be written in decimal (for example - 123), hexadecimal (0x
 
 The main difference from C language is that small and capital letters in key words aren't distinguished (language is 'case insensitive'). It means that for example `SETMODS`, `SetMods`, `setMods` and `setmods` mean the same.
 
-### Statements that are common for all file types
+### 5.1.1. Statements that are common for all file types
 
 Each file or section consists of statements (declarations, instructions, definitions).
 
@@ -1203,7 +1201,7 @@ What statements are legal in particular file depends on 'File Type' (or componen
 
 Though there are some words that can be used in files (sections) of any type.
 
-#### `include` statement
+#### 5.1.1.1. `include` statement
 
 Of course, it means that some portion of text must be inserted into this section from other file (section). Note that argument of this statement can be not a single file (section) name but a more complex string. For example
 
@@ -1213,7 +1211,7 @@ include "en_US(pc104)+ru"
 
 Of course, all words in such string (concatenated with plus sign) must be names of existent files and their internal sections. And each such file must have a type the same as the current section (where 'include' statement occur) has.
 
-#### Merge mode
+#### 5.1.1.2. Merge mode
 
 Before each single section there can be additional words that defines 'how to add' this section to a common configuration. Their name is merge mode.
 
@@ -1226,7 +1224,7 @@ Thus a merge mode can be one of :
 - `replace` in many cases is the same as `override` but for `xkb_symbols` type section its meaning is slightly different. Since every keycode has whole array of possible values - `keysyms` (which value will be selected depends on a modifiers state), different declarations for the same keycode may describe values for a part of array cells only. If new declaration describes a few sells only and merge mode is override it means that these a few cells must be overridden but all other cells must be unchanged. But if a merge mode is replace it means that the whole old array must be removed and replaced by array from the new declaration (even if it is incomplete).
 - `alternate` is allowed for xkb_keycodes type sections and means that if a new keycode name conflicts with an old one, consider it as a 'keycode alias' (another one name for the same keycode).
 
-#### More details about `include` statement
+#### 5.1.1.3. More details about `include` statement
 
 Lets return to include statement. If declaration from a section that must be inserted conflicts with existing declarations a merge mode override is assumed by default (if inside file this section is not 'marked' with another merge mode). The same defaults are used if in the include argument string there are more then one file and additional files are concatenated with plus sign.
 
@@ -1248,7 +1246,7 @@ statement.
 
 You guess it means that all declaration from `group(toggle)` section must be inserted in the current section but merge mode for all declaration from new section must be replace (not override as by default).
 
-## Common structure of XKB configuration files
+## 5.2. Common structure of XKB configuration files
 
 *Source : http://pascal.tsu.ru/en/xkb/gram-file.html*
 
@@ -1258,7 +1256,7 @@ The XKB configuration file can have one of three forms:
 - [Set of simple sections.](#set-of-complex-sections)
 - [Set of complex sections.](#set-of-complex-sections)
 
-### Simple configuration
+### 5.2.1. Simple configuration
 
 If file contain the "simple configuration" there must begins from heading like
 
@@ -1272,7 +1270,7 @@ after which instructions follows. For example:
 xkb_keyУodes <TLDE> = 49; <AE01> = 10; .......
 ```
 
-### Set of simple sections
+### 5.2.2. Set of simple sections
 
 But often another form is used that is sequence of "simple sections". In such file all instruction are grouped to blocks or section that are bounded by figure brackets `{...}`. And each section must be terminated by semicolon sign `;`.
 
@@ -1288,7 +1286,7 @@ For example:
 xkb_symbols "basic" {....}; xkb_symbols "us" {....}; ....
 ```
 
-### File types
+### 5.2.3. File types
 
 Both mentioned formats uses the same File Types. It can be one of five words:
 
@@ -1316,7 +1314,7 @@ for example:
 us(pc104)
 ```
 
-### Flags
+### 5.2.4. Flags
 
 Each heading can contain some flags such as:
 
@@ -1336,7 +1334,7 @@ I should note that X-server (or `xkbcomp` program) can use only `default` flag b
 
 By the way, complete list of all sections with their flags you can find in *.dir files inside `{XROOT}/lib/X11/xkb` directory. These files names reflects XKB file types - `keycodes`, `types`, `symbols`, etc. Flags in these files are represented by one letter that is first letter in flag name.
 
-### Set of complex sections
+### 5.2.5. Set of complex sections
 
 And finally lets consider third type of configuration file that is sequence of "complex sections". Each "Complex section" has form the same as "simple section":
 
@@ -1359,7 +1357,7 @@ There are three "complex types":
 - `xkb_keymap` - most complete type, MUST contain all types that must contain both previous type sections (`xkb_keycodes`, `xkb_types`, `xkb_compat`, `xkb_symbols`) and additionally CAN contain types that are optional for both previous types sections (it is only `xkb_geometry` type).
 
 
-## File of type `xkb_keycodes`
+## 5.3. File of type `xkb_keycodes`
 
 *Source : http://pascal.tsu.ru/other/xkb/gram-keycodes.html + automatic translation by Copilot*
 
@@ -1378,7 +1376,7 @@ Four types of declarations can occur in an `xkb_keycodes` file.
 - [Key Alias Declaration](#key-alias-declaration)
 - [Indicator Name Declaration](#indicator-name-declaration)
 
-### Variable Declaration
+### 5.3.1. Variable Declaration
 
 Two variables can be defined in an xkb_keycodes file - `minimum` and `maximum`.
 
@@ -1390,7 +1388,7 @@ variable_name '=' Expression ';'
 
 Therefore, to the left of the '=' sign there must be either the word `minimum` or `maximum`. And on the right there may be any arithmetic expression (only here - why ?), which can be evaluated at the file "parsing" stage and produce a constant of type `INTEGER`.
 
-### Key Name Declaration
+### 5.3.2. Key Name Declaration
 
 The main declaration used in files of this type.
 
@@ -1412,7 +1410,7 @@ The `Expression` on the right-hand side of the declaration may be any arithmetic
 
 Naturally, this expression must be "evaluable" at the file "parsing" stage. (? probably, previously defined variables - `maximum` and `minimum` - can be used in this expression).
 
-### Key Alias Declaration
+### 5.3.3. Key Alias Declaration
 
 These declarations have the form
 
@@ -1422,7 +1420,7 @@ These declarations have the form
 
 They serve simply to give one scan code several different names.
 
-### Indicator Name Declaration
+### 5.3.4. Indicator Name Declaration
 
 Actually, these declarations have nothing to do with scan codes, but, since they are also directly related to the "hardware", the most suitable place for them is in files of this type.
 
@@ -1450,7 +1448,7 @@ Here, `INTEGER` is a numeric constant of type INTEGER. It simply defines the ind
 
 I should also note that this name not only serves to identify a particular indicator in other XKB configuration files, but is also stored in the internal structures of the XKB module and can later be read from there by the corresponding programs (which display an "indicator panel" or draw the "geometry" of the keyboard).
 
-### Example of a file of type xkb_keycodes
+### 5.3.5. Example of a file of type xkb_keycodes
 
 ```c
 default xkb_keycodes "xfree86" {
@@ -1469,7 +1467,7 @@ default xkb_keycodes "xfree86" {
 };
 ```
 
-## The `xkb_types` type file
+## 5.4. The `xkb_types` type file
 
 *Source : http://pascal.tsu.ru/en/xkb/gram-types.html*
 
@@ -1488,7 +1486,7 @@ The `xkb_types` type files can contain records:
 - [Virtual modifiers declaration](#virtual-modifiers-declaration)
 - [Key type description](#key-type-description)
 
-### Virtual modifiers declaration
+### 5.4.1. Virtual modifiers declaration
 
 Such record simply itemises virtual modifiers names that cam be met in followed key type descriptions.
 
@@ -1514,7 +1512,7 @@ virtual_modifiers NumLock, Alt;
 
 means that besides real modifiers also virtual modifiers `NumLock` and `Alt` can be used in key type descriptions.
 
-### Key type description
+### 5.4.2. Key type description
 
 This record looks like:
 
@@ -1533,7 +1531,7 @@ Instruction inside key type description can be:
 - [`level_name[...] = ...;`](#level_name)
 - [`preserve[...] = ...;`](#preserve)
 
-#### `modifiers`
+#### 5.4.2.1. `modifiers`
 
 This instruction simply itemise real and virtual `modifiers` that are used for level computation in this concrete type. If there are more that one `modifier` they are concatenated by plus sign.
 
@@ -1549,7 +1547,7 @@ or
 modifiers = Shift+Lock;
 ```
 
-#### `map[...]`
+#### 5.4.2.2. `map[...]`
 
 Namely this instruction describes what level value match to each modifier or their combination. So inside squere brackets modifier or combination is specified and at right side of assignment corresponded level value is placed. For level value one can use "level names" (`Level1`, `Level2`, etc.) or simply numeric value. (The `xkbcomp` program undestand level names from `Level1` to `Level8` only. So if you need level value more than eight you need to specify it as number.)
 
@@ -1579,7 +1577,7 @@ Note that in the last example it can be that each of `Control` and `Alt` modifie
 
 But `map[None]` usualy presents in each key type description.
 
-#### `level_name[...]`
+#### 5.4.2.3. `level_name[...]`
 
 This instruction assigns any symbolic name to each level described in this key type. So inside squere brackets level value (`Level1`, `Level2`, etc.) must be specified and at right side any symbols string (in double quotes) must be placed.
 
@@ -1593,7 +1591,7 @@ level_name[Level1] = "Base"; level_name[Level2] = "Shifted";
 
 I should mention that for XKB work these names (and so these instructions) doesn't make sense. They can be used by application that shows keyboard state. But on the other hand X-server "don't like" incomplete description and outputs error messages if level names are absent in type description.
 
-#### `preserve[...]`
+#### 5.4.2.4. `preserve[...]`
 
 This instruction needs additional explanation.
 
@@ -1617,7 +1615,7 @@ But in right part there can be only part of modifiers (or only one modifier). It
 
 Also note that in right side as modifier name the `None` word can be used. It means that none of modifiers has to be preserved. But since it is deafault behavior (don't save any modifiers) such instructions doesn't make sense and can be ommited.
 
-### Predefined types
+### 5.4.3. Predefined types
 
 The XKB module already has for key types defined as "default types":
 
@@ -1634,7 +1632,7 @@ Examples of key type description you can find in files from `{XKBROOT}/types/` d
 
 And one example of new type invention and usage you can see in section [Example 1 - New type for the Enter key](#example-1---a-new-type-for-the-enter-key).
 
-## The `xkb_compat` type files
+## 5.5. The `xkb_compat` type files
 
 *Source : http://pascal.tsu.ru/en/xkb/gram-compat.html*
 
@@ -1662,7 +1660,7 @@ The `xkb_compat` type files can contain records:
 
 - [Defaults declaration](#defaults-declaration)
 
-### Virtual modifier declaration
+### 5.5.1. Virtual modifier declaration
 
 As in `xkb_types` type files a virtual modifiers that can be used in followed inctructions must be declared here. A real modifiers that can be used doesn't need to be declared becouse they have standard names. But the virtual modifiers can have any names therefore parser program need to know these names before all other instruction will be parsed.
 
@@ -1678,7 +1676,7 @@ For example:
 virtual_modifiers NumLock, AltGr ;
 ```
 
-### Interpretation description
+### 5.5.2. Interpretation description
 
 Each `interpretation` defines relation between some control `symbol` code and an `action` that the XKB has to perform at key pressing.
 
@@ -1790,7 +1788,7 @@ Instructions inside interpretation description looks like assignment instruction
 
 - [`action = ...;`](#action)
 
-#### `useModMapMods`
+#### 5.5.2.1. `useModMapMods`
 
 Is used for specifying `LevelOneOnly` condition. If a word in right side is `level1` or `levelone` the condition has to be checked. But words `anylevel` or `any` means that the condition has to be ignored. By the way, by default this condition has to be ignored, so lines like
 
@@ -1800,7 +1798,7 @@ useModMapMods = anylevel;
 
 doesn't make sense.
 
-#### `repeat` and `locking`
+#### 5.5.2.2. `repeat` and `locking`
 
 These instruction are used for specifying "autorepeat" and "locking" flags. The word in right side must be name of logical value - True or False.
 
@@ -1810,7 +1808,7 @@ For example:
 repeat = True; locking = False;
 ```
 
-#### `virtualModifier`
+#### 5.5.2.3. `virtualModifier`
 
 This instruction defines a virtual modifier for keycode. Since such modifier is attribute of keycode (not of particular symbol), the interpretation with `virtualModifier` usualy uses `LevelOneOnly` condition.
 
@@ -1822,7 +1820,7 @@ For example:
 virtualModifier = AltGr;
 ```
 
-#### `action`
+#### 5.5.2.4. `action`
 
 This instruction describes an action. More details about format of action description you can read in [XKB configuration file : Actions description](#actions-description)
 
@@ -1832,7 +1830,7 @@ Here I only note that the action field can be empty. If interpretation is needed
 interpret ... { repeat = False; locking = True; action = NoAction(); };
 ```
 
-### Group number to modifier mapping
+### 5.5.3. Group number to modifier mapping
 
 I should remind that group number occupates two bit field in XKB internal state and in key event meassage. But old application know nothing about XKB groups and this two bit field in event. Such application decides that group (remind that old keyboard module has two "group" too) is changed using one of modifier.
 
@@ -1852,7 +1850,7 @@ For example:
 group 2 = AltGr;
 ```
 
-### Indicator behavior description
+### 5.5.4. Indicator behavior description
 
 Although indicators behavior has no relation to `compability map`, they also are described in `xkb_compat` type files.
 
@@ -1904,7 +1902,7 @@ They can be one of:
 
 - [`index = ...;`](#index)
 
-#### modifiers, groups and controls
+#### 5.5.4.1. modifiers, groups and controls
 
 These ones define what "state components" the indicator has to reflect.
 
@@ -1926,7 +1924,7 @@ Note that the group number can be specified ...
 
 - and finally, as simple math expression, for example `All-1` ("all except the first one").
 
-#### `whichModState` and `whichGroupState`
+#### 5.5.4.2. `whichModState` and `whichGroupState`
 
 Since modifiers set and group number are distributed to three separate variable (`base`, `locked`, `latched`) these instructions are needed to specify which variable state must be reflected by indicator.
 
@@ -1946,7 +1944,7 @@ The word in the left part can be
 
 By default (if `which...state` isn't specified) `effective` value implied.
 
-#### `allowExplicit`
+#### 5.5.4.3. `allowExplicit`
 
 It is logical flag that allow/disallow applications switch on/off indicator. The point is that any application (for example, `xset` with `led` option) can send request to change state of indicator. And this flag is used for set/unset the indicator protection against such changes.
 
@@ -1972,7 +1970,7 @@ or
 
 By default its value is `True`. It means that all application is allowed to change indicators.
 
-#### `drivesKeyboard`
+#### 5.5.4.4. `drivesKeyboard`
 
 It has many synonyms - `drivesKbd`, `ledDrivesKbd`, `ledDrivesKkeyboard`, `indicatorDrivesKbd`, `indicatorDrivesKeyboard`.
 
@@ -1998,11 +1996,11 @@ or
 drivesKeyboard = False; (or simply - !drivesKeyboard;)
 ```
 
-#### `index`
+#### 5.5.4.5. `index`
 
 This instruction allow to specify number of indicator (physical or virtual one). Normally a relation between indicator name and its number is set up in the `xkb_keycodes` type file. But you can specify it here.
 
-### Defaults declaration
+### 5.5.5. Defaults declaration
 
 This declaration is optional and allow specify some field (instruction) for all next record such as `interpret` or `indicator`. Usualy such declaration are placed at the begin of file or begin of separate section.
 
@@ -2030,7 +2028,7 @@ The first word in left side (before period sign) must be:
     ```
     (more details about action description and posible fields see in [XKB configuration files : Actions description](#actions-description))
 
-## The `xkb_symbols` type file
+## 5.6. The `xkb_symbols` type file
 
 *Source : http://pascal.tsu.ru/en/xkb/gram-symbols.html*
 
@@ -2060,7 +2058,7 @@ Each scan-code description have :
 - `Exceptions set` - it is set of flags that protects the key description against `interpretation` performing (changing `actions` binding when symbols-to-keycodes binding was changed). By these flags one can forbid the whole interpreatation or some its parts performing - changes of `virtual modifier`, `autorepeat` flag or `lock` flag.
 - and the last, in a separate table one can specify binding of real modifiers to scan-codes. If the `real modifier` (one of 'core protocol' modifiers) is bound to some key its state will be changed automaticaly (none `actions` are needed) at key press/release. Also real modifiers-to-scan-code binding can be used by XKB when it search appropriate key for the `interpretation` applying.
 
-### Declaration in xkb_symbols type file
+### 5.6.1. Declaration in xkb_symbols type file
 
 The records in such type file can be:
 
@@ -2070,7 +2068,7 @@ The records in such type file can be:
 - [Real modifier to key binding.](#the-real-modifiers-binding-description)
 - [Defaults declaration.](#defaults-declaration-1)
 
-### Virtual modifier declaration
+### 5.6.2. Virtual modifier declaration
 
 This instruction sipmply declare list of virtual modifiers names which can be met in any next records.
 
@@ -2082,7 +2080,7 @@ It looks like
 
 Remind that virtual modifiers can be used in the `action` description or as attribute of the key description. At the same time usually neither action description nor 'virtual modifier field' are specified in the `xkb_symbols` type files (generally they are specified in the `xkb_compat` type file). So your will hardly find such instruction in any 'standard' `xkb_symbols` file.
 
-### Group name declaration
+### 5.6.3. Group name declaration
 
 This instruction assigns to group some symbolic name. The name of group is short description of group map content. For the XKB itself this name is not needed but can be used by some special application that draws keyboard image or shows 'keyboard state'.
 
@@ -2098,7 +2096,7 @@ For example :
 name[Group1] = "English" ; name[Group2] = "Russian" ;
 ```
 
-### Key description
+### 5.6.4. Key description
 
 This is the main type of records in `xkb_symbols` type files. Namely this record describes symbols table (and action table if needed) bound to scan-kode.
 
@@ -2135,7 +2133,7 @@ The 'description' can be :
 - [`actions[...] = ...,`](#actions)
 - [`[...]` only](#-only).
 
-#### `type`
+#### 5.6.4.1. `type`
 
 It defines key `type`. The word in the right side must be name of one of types desribed in the `xkb_types` type file.
 
@@ -2161,7 +2159,7 @@ I should note that all keys have the `deafult group` value. So generally the typ
 
 At the same time there is one point (can be considered as bug) in these defaults. There is two similar types with two levels each - `TWO_LEVEL` and `ALPHABETIC`. Both types imply two levels and the levels choice depends on Shift modifier. But the `ALPHABETIC` type keys also depends on `CapsLock` key (I hope everybody know what such dependences means). But by default only first group of each `alphabetic` key have `ALPHABETIC` type. If you will have made symbols map with any national alphabet (for exapmle some kind of Cyrillic) placed into second group this second group will have `TWO_LEVEL` type. It means such key will depend on `CapsLock` when the keyboard is switched to the first group but the `CapsLock` will not have any effect for the same key when you will switch to your national alphabet. So in this case you need to specify the type for second group explicitly. (But you need not do it in each key description but can use 'defaults declaration'. [See below "Defaults declaration"](#defaults-declaration-1).)
 
-#### `locks`
+#### 5.6.4.2. `locks`
 
 It is boolean flag that defines must be this key 'lockable' or not.
 
@@ -2173,7 +2171,7 @@ By default all keys are not locable.
 
 NOTE: You can answer that keys such as `CapsLock`, `NumLock` or `ScrollLock` behaves as lockable by default. It is right. But they use another mechanism. The point is that some actions behaves as lockable. It means that the key sends to the XKB both events - key press and key release. But if a symbol bound to this key is `Caps_Lock`, `Num_Lock`, etc. the XKB has to perform the corresponded action which filters out the release event at the first press and ignores the key press event at the second one. Thus this key behavior looks like 'lock key'. At the same time this key can have some other symbols that will be chosen if the key is pressed with some other 'modifier key'. In this case the key will not behave as lockable one. But if you specify 'lockability' in the key description it means that the XKB will filter out unneded events (release event at the first press and press event at the second time) before any action processing and for any symbols (independly on any modifiers state).
 
-#### `repeat`
+#### 5.6.4.3. `repeat`
 
 It is boolean flag that defines need this key autorepeat or not. As for previous flag the value in the right side can be `true`, `yes`, `on` if you desire autorepeat for the key and `false`, `no`, `off` otherwise.
 
@@ -2183,7 +2181,7 @@ By default all keys have value for `autorepeat` as `default`.
 
 As for previous flag (`lock`) you can note that some keys don't generates autorepeat events even with default values. It is right too. And as in previous case another mechanism is working here. If key has any real modifier bound to the key the tautorepeat events for this keys will be discarded (even before the XKB module) by keyboard 'core driver'. Thus you can remember it as simple rule - all modifier keys (`Shif`, `Alt`, `Ctrl`, etc.) are non-autorepeatable independly on what you specify in the key description.
 
-#### `groupswrap`, `groupsclamp`, `groupsredirect
+#### 5.6.4.4. `groupswrap`, `groupsclamp`, `groupsredirect
 
 These words defines "keeping in range" method for group number (see [The XKB internals : "Keeping in range" method](#keeping-in-range-methods-for-group-number)). Each word means own method and it makes sense to specify only one of them.
 
@@ -2207,7 +2205,7 @@ groupsredirect = 1,
 
 By default all keys have method 'wrap' (`groupswrap`).
 
-#### `radiogroup` and `allownone`
+#### 5.6.4.5. `radiogroup` and `allownone`
 
 The first word being used in the key description means that the key is radio-group member. The number in the left side of assignment means number of such radio-group.
 
@@ -2219,7 +2217,7 @@ The word `allownone` sets corresponded flag for radio-group and it is simple boo
 
 By defaut there is not any radio-groups and their members.
 
-#### `overlay1` and `overlay2`
+#### 5.6.4.6. `overlay1` and `overlay2`
 
 This instruction means that key belongs to one of two 'overlay group'. Remind that when the 'overlay mode' is active (the corresponded flag in in keyboard state is set) such key has to emulate press of key with another scan-code. Therefore on the right side of assignment there must be scan-code name which press has to be emulated. This name has the same look as scan-code name in the key description head and must be defined in the `xkb_keycodes` type file.
 
@@ -2231,7 +2229,7 @@ overlay1 = <XY01>,
 
 By default there is not any overaly groups and their members.
 
-#### `permanent...`
+#### 5.6.4.7. `permanent...`
 
 This word can not be used alone but is a prefix for words `radiogroup`, `overlay1`, `overlay2`, etc. For example:
 
@@ -2241,13 +2239,13 @@ permanentradiogroup = ..., permanentoverlay1 = ..., permanentoverlay2 = ...,
 
 It means that such behavior is provided by hardware and the XKB don't need to emulate it but only send corresponded setup commands to keyboard at map loading.
 
-#### `vmods`
+#### 5.6.4.8. `vmods`
 
 This instruction defines virtual modifier (or set of modifiers) that has to be bound to key. The right side of assignment must be virtual modifier name (or list of names devided by plus sign).
 
 Remind that generally virtual modifiers are bound not here but in the `xkb_compat` type files.
 
-#### symbols
+#### 5.6.4.9. symbols
 
 It is the main part of the `key` description. It defines set of symbols for this key. One such instruction specifies the symbols set for one `group`. Therefore square brackets in the left side must contain name of group and the right side is list of symbols for all `shift levels` of this `group` (list must be bounded by square brackets too).
 
@@ -2280,7 +2278,7 @@ symbols[Group1] = [ U410, U430],
 
 If one of shift levels is undefined and symbol there is not needed you can use a special 'empty symbol' name - `NoSymbol`.
 
-#### `actions`
+#### 5.6.4.10. `actions`
 
 Like previous instruction this one defines set of actions the key. It has the same look as symbols instruction but instead of symbols an action descriptions are used there.
 
@@ -2294,7 +2292,7 @@ Detail description of possible actions and their arguments you can read in [XKB 
 
 I mention only here that if one of levels don't need any actions you can use a special name for 'empty action' - 'NoAction()'.
 
-#### `[...]` only.
+#### 5.6.4.11. `[...]` only.
 
 Often description of key consists of symbols lists only (in square brackets) without any words like `symbols[...] =`. Since usually most of keys need for description the symbols set only you can use a brief form of description.
 
@@ -2328,7 +2326,7 @@ For specifying that the symbols from this file must be loaded to the second grou
   key <AE03> { [], [ apostrophe, 3 ] };
   ```
 
-### 'Set of exceptions'
+### 5.6.5. 'Set of exceptions'
 
 Remind that each key can have a 'set of exceptions' which prohibits change of action binding, `autorepeat` and `lock` flags and key's virtual modifier at `interpretation` processing.
 
@@ -2339,7 +2337,7 @@ Note that there are not special instructions for specifying these exceptions in 
 - if either `lock` flag or `radiogroup` membership are specified it prohibits changes of 'locking';
 - and finally, if the virtual modifier is specified in the key description (`vmod` instruction) it prohibits changes of the virtual modifier (or set of virtual modifiers).
 
-### The real modifiers binding description
+### 5.6.6. The real modifiers binding description
 
 This instruction fills the internal XKB table `modmap` which describes relation between keys and real modifiers. Remind that these modifiers will be set on/off in the state field of the 'key event' automatically at the key press/release.
 
@@ -2371,7 +2369,7 @@ Note that the same real modifier can be bound to many keycodes but not vice vers
 
 However the `xkbcomp` doesn't checks state where the same key one time is specified as keycode and another time - as symbol or represented by two different symbols bound to the same keycode. In this case ie is posible that more than one real modifier will be bound to key.
 
-### Defaults declaration.
+### 5.6.7. Defaults declaration.
 
 This instruction defines the default value for some key attributes and looks like assignment to the 'field of structure' in the C language.
 
@@ -2407,7 +2405,7 @@ allownone = 10;
 
 means the tenth radio-group has this flag.
 
-## Actions description
+## 5.7. Actions description
 
 *Source : http://pascal.tsu.ru/en/xkb/gram-action.html*
 
@@ -2433,7 +2431,7 @@ means the tenth radio-group has this flag.
     - ["Raw" action](#raw-action)
 - [Defaults declaration](#defaults-declaration)
 
-### Actions description in common
+### 5.7.1. Actions description in common
 
 Actions decsriptions are used in the `xkb_symbols` type file where an `action` can be bound to scan-code and in the `xkb_compat` type file where the action can be bound to control symbols. (Remind that the `xkb_compat` file contains "interpretations" that are special tables which helps to change actions-to-keycode binding when control symbols-to-keycode binding has been changed).
 
@@ -2512,13 +2510,13 @@ SomeAction(..., ~SomeFlag, ...);
 
 But note that every flag has some default value so in mant cases it is not needed to specify these flags explicitly.
 
-### Actions for the XKB state change
+### 5.7.2. Actions for the XKB state change
 
 I should remind that the XKB state includes [current modifiers set](#xkb-state-modifiers), [current group number](#xkb-state-current-group-number) and ["set of control flags" (XKB Controls)](#xkb-state-control-flags-xkb-controls).
 
 And it being known that the modifiers set and the group number are distributed into three variables which value can be changed independly. Threrfore there are three action for modifiers change (each action changes own variable) and three actions for the group number change.
 
-#### Modifiers change
+#### 5.7.2.1. Modifiers change
 
 As I have said above there are three variables for modifiers - `base modifiers`, `latched modifiers` and `locked modifiers`.
 
@@ -2556,7 +2554,7 @@ Therefore the complete description of all details looks like
 | `LatchMods` | Adds modifiers to `latched modifiers` | - Removes modifiers from `latched modifiers`<br>- if `clearLocks=yes` and between press and release of this key no one other key has been pressed the same modifiers will be removed from `locked modifiers` too.<br>- `if latchToLock=yes` the same modifiers will be stored in `locked modifiers` |
 | `LockMods` | - Adds modifiers to `base modifiers`,<br>- if these modifiers are absent in `locked modifiers` adds them there and removes them from `locked modifiers` otherwise. | - Removes modifiers from `base modifiers`,<br>- `locked modifiers` stay unchanged. |
 
-#### Group number change
+#### 5.7.2.2. Group number change
 
 Like the modifiers set the group number is distributed to three variables - a `base group`, a `latched group` and a `locked group`. The real or effective group number is sum of these three varibales. If the sum result (it can be negative too) is out of bounds (less than first group or more than number of groups really used in keyboard map ) it will be adjusted using one of three [adjusting methods](#keeping-in-range-methods-for-group-number). By the way, the value of each variable also must be adjusted with the same method at every time the value is changed.
 
@@ -2598,7 +2596,7 @@ The complete description of these actions:
 | `LatchGroup` | puts the argument value or adds the increment to the `latched group` variable | - substracts the increment or the absolute value from the `latched group` variable<br>- if `clearLocks=yes` and between the press and release of this key no one other key has been pressed the action cleans the `locked group` variable.<br>- if `latchToLock=yes` the action **adds** to the `locked group` the same value that is substracted from the `latched group` variable. |
 | `LockGroup` | puts the argument value or adds the increment to the `locked group` variable | nothing changes |
 
-#### Control flags (XKB Controls) change
+#### 5.7.2.3. Control flags (XKB Controls) change
 
 The control flags set in difference from the modifiers set or the group numer represented by one variable only.
 
@@ -2628,7 +2626,7 @@ These actions have not any flags.
 - `all` - to set all flags
 - `none` - none of control flags
 
-#### ISO_Lock action
+#### 5.7.2.4. ISO_Lock action
 
 Its name is `ISOLock`.
 
@@ -2675,9 +2673,9 @@ ISOLock(modifiers=Lock, affect=all);
 
 There are not any additional flags (strictly speaking there are flags but their valies is implicitly defined by mentioned above arguments).
 
-### Actions for mouse events emulation
+### 5.7.3. Actions for mouse events emulation
 
-#### Cursor movement
+#### 5.7.3.1. Cursor movement
 
 The action name is `MovePtr` or `MovePointer`.
 
@@ -2705,7 +2703,7 @@ This flag allows to switch off the acceleration at this action performing but no
 
 Since the name of argument means 'allow acceleration' its value by default is `yes`. And you need to specify it explicily only when you want a no value.
 
-#### Mouse buttons press
+#### 5.7.3.2. Mouse buttons press
 
 This action has name `PtrBtn` or `PointerButton`.
 
@@ -2721,7 +2719,7 @@ Remind that in the XKB there is term such as 'default button' which values can b
 
 There are not flags for this action.
 
-#### Mouse buttons press with locking
+#### 5.7.3.3. Mouse buttons press with locking
 
 The name is : `LockPtrBtn`, or `LockPointerButton`, or `LockPtrButton`, or `LockPointerBtn`.
 
@@ -2746,7 +2744,7 @@ The value of the `affect` argument can be one of :
 - `both` - the first press of key presses and locks the button and the second press of the same key releases the button. It is a default mode.
 - `neither` - don't press and don't release the button. (Funny. Of course the action with such `affect` doesn't make sense.)
 
-#### A "defaul button" choice
+#### 5.7.3.4. A "defaul button" choice
 
 The action name is: `SetPtrDflt` or `SetPointerDefault`.
 
@@ -2762,9 +2760,9 @@ The action can have the additional argument - `affect`.
 
 But for it only one value available (but this value has many names - `Button`, `DefaultButton`, `DfltBtn`) and namely this value is the default one. Therefore you never need to specify it although you can meet it in some existent files.
 
-### Other actions
+### 5.7.4. Other actions
 
-#### Message sending
+#### 5.7.4.1. Message sending
 
 The XKB allow to generate own special events instead of (or together with) usual key press/release event.
 
@@ -2801,7 +2799,7 @@ By default the `report` value is `none` (it means you need to specify its value 
 
 The `genkeyevent` flag defines - has this key to generate the ordinary key event too. It is clear that with `genkeyevent=yes` the normal key event will be sent besides the `message` event and in contrary case the `message` event only will be sent. By default `genkeyevent=no`.
 
-#### Another key press emulation
+#### 5.7.4.2. Another key press emulation
 
 This action allow to emulate a pressing of key with anothe scan-code (`keycode`). It can be usefull for 'redused' keyboard that have not all needed physical keys.
 
@@ -2821,7 +2819,7 @@ Two other arguments serves for specifying the set of modifiers. Their names are 
 
 The value of such arguments is the same as in actions for chanding the modifiers set. It means it consists of real and/or virtual modifiers names separated by '+' sign.
 
-#### X-server termination
+#### 5.7.4.3. X-server termination
 
 The action name is : `Terminate` or `TerminateServer`.
 
@@ -2831,7 +2829,7 @@ That action has not any arguments or flags.
 
 I'd like to note that the `Control+Alt+BackSpace` combination is processed before the XKB module and have no relation to the XKB actions. Therefore you can't cancel it in the XKB configuration but only add another one combination with the same effect.
 
-#### Screen switching
+#### 5.7.4.4. Screen switching
 
 This action isn't implemented in the XFree86. It means you can to bind it to some key but will not get any effect.
 
@@ -2849,7 +2847,7 @@ This action has one flag named `Same` (or `SameServer`).
 
 If the flag value is `true` it implies switching of X-server screens (it means 'the same server'). Otherwise this action has to switch to some console terminal.
 
-#### Pressing buttons of another device served by XKB
+#### 5.7.4.5. Pressing buttons of another device served by XKB
 
 Except a mouse events the XKB can emulate events of other input devices (`joystick` for example). For such device buttons emulation there are two actions like `PointerButton` and `LockPointerButton`.
 
@@ -2859,13 +2857,13 @@ The second one name is `LockDevBtn`, or `LockDeviceBtn`, or `LockDevButton`, or 
 
 Like mouse's actions these actions have arguments - `button` and `count`. But they have one another mandatory argument - `dev` (or `device`) that means the device number.
 
-### "Special" actions
+### 5.7.5. "Special" actions
 
-#### "Empty action"
+#### 5.7.5.1. "Empty action"
 
 In some cases there can be some empty cells in the actions table. For example, a type of key implies two shift levels but you really need an action in only one of cells. To fill empty cells there is special 'empty action' - `NoAction()`.
 
-#### "Raw" action
+#### 5.7.5.2. "Raw" action
 
 Remind that we talk about how actions are described in the text files which then will be compiled by the xkbcomp program. Compiled actions are processed inside X-server by the XKB module.
 
@@ -2898,7 +2896,7 @@ or you can assign numeric value to each element of the `data` array
 Private(type=123, data[1]=0, data[2]=100, data[3]=12);
 ```
 
-### Defaults declaration
+### 5.7.6. Defaults declaration
 
 In files where actions descriptions can appear (`xkb_compat` and `xkb_symbols`) also instructions such as 'defaults declaration' can be used.
 
@@ -2920,7 +2918,7 @@ latchMods.clearLock = True; latchMods.latchToLock = True;
 
 means that in all `LatchMods` actions `clearLock` and `latchToLock` are implied.
 
-# Examples of modifying the XKB configuration
+# 6. Examples of modifying the XKB configuration
 
 *Source : http://pascal.tsu.ru/other/xkb/examples.html + automatic translation by Copilot*
 
@@ -2932,7 +2930,7 @@ But, on the other hand, I am not offering ready-made solutions to all problems, 
 
 First, let's settle the question...
 
-## Where shall we experiment ?
+## 6.1. Where shall we experiment ?
 
 Of course, all configuration changes can be made directly in the corresponding XKB configuration files. But this is very inconvenient for several reasons
 
@@ -2983,7 +2981,7 @@ This is not difficult at all, but it depends on which method of specifying the c
 
 (I hope that you use one of the methods "in its pure form", and not a "mishmash" of all possible instructions).
 
-## "First method"
+## 6.2. "First method"
 
 If you use the first method - listing the necessary components (`keycodes`, `types`, `compat`, `symbols`, `geometry`).
 
@@ -3017,7 +3015,7 @@ This is the complete description of the XKB configuration. Which can be loaded i
 
 We can "add" all our additions to the corresponding lines of this description.
 
-## "Second method"
+## 6.3. "Second method"
 
 If you use the second method - specifying a complete `keymap`. In this case you simply need to find the specific `keymap` and copy it into our file.
 
@@ -3039,7 +3037,7 @@ And "cut" it out of there. (Since our file contains only one block, the block na
 
 No further corrections are required.
 
-## "Third method"
+## 6.4. "Third method"
 
 If you use the third method - by specifying `rules`, `model`, `layout`.
 
@@ -3142,7 +3140,7 @@ So. Examples of modifying the XKB configuration :
 - [Example 3 - "Variations on the theme" of "Russian/Latin" switches (and once again "Russian")](#example-3---variations-on-a-theme---russianlatin-switches-and-once-again-russian)
 - [Example 4 - A few more "switches"](#example-4---a-few-more-switches)
 
-## Example 1 - A new type for the Enter key
+## 6.5. Example 1 - A new type for the Enter key
 
 *Source : http://pascal.tsu.ru/other/xkb/example1.html + automatic translation by Copilot*
 
@@ -3201,7 +3199,7 @@ Therefore, it is sufficient to create only a new definition for scan code `<RTRN
 key <RTRN> { type="PC_BREAK", [ Return, Linefeed ] };
 ```
 
-## Example 2 - Adding a new "old" keyboard layout
+## 6.6. Example 2 - Adding a new "old" keyboard layout
 
 *Source : http://pascal.tsu.ru/other/xkb/example2.html + automatic translation by Copilot*
 
@@ -3326,7 +3324,7 @@ The only inconvenience - complicated group switching (especially if you do not u
 
 And how to make switching between three (and more) groups more pleasant, we will consider in the next example.
 
-## Example 3 - "Variations on a theme" - "Russian/Latin" switches (and once again "Russian")
+## 6.7. Example 3 - "Variations on a theme" - "Russian/Latin" switches (and once again "Russian")
 
 *Source : http://pascal.tsu.ru/other/xkb/example3.html + automatic translation by Copilot"*
 
@@ -3355,7 +3353,7 @@ xkb_symbols { include "en_US(pc104)" replace "new.symbols" };
 
 (Actually, the `replace` "method of adding" can be specified in the file before each instruction. But, for some reason, this does not always work.)
 
-### First method - simple and inconvenient
+### 6.7.1. First method - simple and inconvenient
 
 The most trivial method - make two switching keys, each with two states. One key switches `Latin/old Russian`, the other swiches `Latin/new Russian`. Or in terms of "group number", the first key switches `group1/group2`, the other swiches `group1/group3`.
 
@@ -3381,7 +3379,7 @@ But, in my opinion, this switching method is even more inconvenient. (I never pr
 
 Therefore, I have not even tried it and do not recommend it to you.
 
-### Second method (using a modifier)
+### 6.7.2. Second method (using a modifier)
 
 A more convenient method, it seems to me, is one where our familiar switch (let it be `CapsLock`) continues to switch "Latin/Russian". But which particular "Russian" (the second or third group) it selects - will be determined by another key.
 
@@ -3491,7 +3489,7 @@ Of course, this is not the best solution.
 
 Therefore, let's consider another method...
 
-### Third method (using an additional group-number variable)
+### 6.7.3. Third method (using an additional group-number variable)
 
 Let's recall once again - what is the problem. It is that the main switch must move from one state (current group - Group1) into two different ones, depending on the state of some other key.
 
@@ -3594,7 +3592,7 @@ Therefore, let's stop here for now.
 
 Especially since we still have...
 
-### "Final chord" - "detaching" from scan codes
+### 6.7.4. "Final chord" - "detaching" from scan codes
 
 As I have already said - it is not very good when "actions" are assigned directly in the key description (in `xkb_symbols` files).
 
@@ -3670,7 +3668,7 @@ This does not end our experiments with switches.
 
 Next we will consider an even more complicated case (and other mechanisms) ...
 
-## Example 4 - A few more "switches"
+## 6.8. Example 4 - A few more "switches"
 
 *Source : http://pascal.tsu.ru/other/xkb/example4.html + automatic translation by Copilot*
 
@@ -3703,7 +3701,7 @@ key <AE01> { [ 1, exclam ], [ 2, exclam ], [ 3, exclam ], [ 4, exclam ] };
 
 So.
 
-### First variant - "dedicated scan codes"
+### 6.8.1. First variant - "dedicated scan codes"
 
 Let's take as a basis the method considered in the previous examples - two variables for the group number.
 
@@ -3789,7 +3787,7 @@ It should be noted that there is one more small inconvenience. At the very begin
 
 But after the very first press of one of the "additional switches", everything will work as intended. (Apart from the fact that, again - the alternative group number must be changed only when the main switch is in the "Russian" position. Otherwise the results are not very pleasant).
 
-### Second variant - "overlays"
+### 6.8.2. Second variant - "overlays"
 
 Of course, the previous variant has a very serious drawback - three keys are "withdrawn from general use".
 
@@ -3857,7 +3855,7 @@ Here I end my examples, although one could invent another couple or three switch
 
 But I have described the main mechanisms (and "pitfalls"). Everything else depends on your imagination.
 
-# Why doesn't Russification through XKB work ?
+# 7. Why doesn't Russification through XKB work ?
 
 *Source : http://pascal.tsu.ru/other/xkb/problems.html + automatic translation by Copilot*
 
@@ -3878,9 +3876,9 @@ Unfortunately, configuring XKB with a "Russian" keyboard layout - is still only 
 
 Very often, Russian letters then are not "entered" at all, or they are entered but are "the wrong ones", or they are entered but "not everywhere" (not in all programs).
 
-## Who is to blame ?
+## 7.1. Who is to blame ?
 
-### What are "Russian letters" ?
+### 7.1.1. What are "Russian letters" ?
 
 Let's take the trouble to consider the problem from the very beginning.
 
@@ -3907,7 +3905,7 @@ So. When a key is pressed while the "Russian" layout is active, two-byte Cyrilli
 
 But the problem is that most programs internally store strings (and display them on the screen) as sequences of bytes. That is, the two-byte codes entering the program must be converted into single-byte ones. In doing so, naturally, some information (the character's belonging to a particular national alphabet) is lost.
 
-### Xlib procedures for converting codes
+### 7.1.2. Xlib procedures for converting codes
 
 For this conversion `Xlib` has two procedures - `XLookupString` and `XmbLookupString` (`mb` means - "multi byte"). These subroutines receive a "key press" (or release) message (Key pss Event) as an argument, and a single-byte character code should be produced "at the output". (Strictly speaking, there is another similar procedure - `XwcLookupString` (`wc` means - "wide char"). But it is used extremely rarely.)
 
@@ -3950,7 +3948,7 @@ In addition, there are differences in how the two `*LookupString` procedures wor
 - `XLookupString` first tries to obtain `encoding_name` from the "environment variable" `_XKB_CHARSET`. If such a variable exists, its value is used and there is no need to set the locale.
 - `XmbLookupString`, by contrast, not only absolutely requires the correct locale, but also uses the values of two classes in its operation - encoding_name and ct_encoding (ct - "compaund text"). Therefore, for it to work normally, the values of these two classes must match (at least - for "Cyrillic").
 
-### What does it mean - to "set the locale" ?
+### 7.1.3. What does it mean - to "set the locale" ?
 
 Of course, it is better to read about this in the man pages or the already mentioned ["Locale AS IS"](https://www.sensi.org/~alecv/locale/).
 
@@ -3984,7 +3982,7 @@ Thus, to "configure the locale", both the "system" and the "`X`" one, it is nece
 
 And here there is one subtlety...
 
-### `X`'s `setlocale()`
+### 7.1.4. `X`'s `setlocale()`
 
 The fact is that `Xlib` procedures use the "third form" of the call to the "libc" `setlocale()` to find out the name of the "current locale".
 
@@ -4021,7 +4019,7 @@ For this, before the call to setlocale() there must be
 
 If `Xlib` is "normal" (that is, relies on the "system" `setlocale`), these lines are not needed. (Although, of course, `#include <locale.h>` will be needed.)
 
-### "Correct" and "incorrect" programs
+### 7.1.5. "Correct" and "incorrect" programs
 
 So. We can say that programs may be "correct" and "incorrect" in terms of "setting the locale".
 
@@ -4029,7 +4027,7 @@ So. We can say that programs may be "correct" and "incorrect" in terms of "setti
 
 "Incorrect" programs "forget" to set the current locale (accordingly, they use the "`C`" locale) and "Russian letters are NOT entered" in them (although "Western European" letters are entered perfectly).
 
-### Why do other methods of Russification work ?
+### 7.1.6. Why do other methods of Russification work ?
 
 Besides "Russification through XKB", "old" methods are often used - "loading `xmodmap`" and "keyboard switching programs" (`xruskb`, `xes`, etc.).
 
@@ -4044,7 +4042,7 @@ That is, "incorrect" programs (working with the "C" locale) perceive them as "na
 
 Problems arise precisely with "correct" programs that set a "Cyrillic" locale. But these are usually dealt with using "shamanic" methods - either the "environment variables" are set so that they do NOT point to a "Cyrillic" locale, or the line describing encoding_name is removed from `XLC_LOCALE` (it is by this that `*LookupString` "guesses" that only Cyrillic codes are permitted).
 
-### Why are the "wrong letters" sometimes entered ?
+### 7.1.7. Why are the "wrong letters" sometimes entered ?
 
 I hope you understand - why it happens that "Russian letters are not entered" or "are entered, but not everywhere" (they are not entered if the program is "incorrect").
 
@@ -4058,7 +4056,7 @@ Second, it may be that your locale is configured incorrectly (through environmen
 
 And, finally, strange as it may sound, there may be a bug in `Xlib`. The fact is that `XFree86 3.3.3` contains just such a bug in `Xlib`. Because of it, Cyrillic codes are recoded into `iso8859-5` if encoding_name is `KOI8-R` (if encoding_name is `ISO8859-5`, nothing will work at all, since those are, in turn, confused there with Arabic).
 
-## What to do ?
+## 7.2. What to do ?
 
 So what should be done ?
 
@@ -4066,7 +4064,7 @@ Let's first find at least one program that works correctly with "XKB Russificati
 
 It is best to take `xterm`, provided, of course, that it comes from the same "package" as the X server. That is, it was built with the "current Xlib" and with the same "options" as `Xlib`.
 
-### System configuration
+### 7.2.1. System configuration
 
 If your keyboard has already been Russified by some "old" method (using `xmodmap` or Russification programs xruskb, xes, etc.), remove them. They will only get in the way. In any case, if it becomes "really necessary", you can restore them later.
 
@@ -4136,7 +4134,7 @@ then your system is configured. And "correct" programs should work normally.
 
 But what to do with "incorrect" programs - is a separate discussion...
 
-## What to do with "incorrect" programs ?
+## 7.3. What to do with "incorrect" programs ?
 
 *Source : http://pascal.tsu.ru/other/xkb/problems1.html + automatic translation by Copilot*
 
@@ -4148,7 +4146,7 @@ Before trying to offer any recipes, I would like to divide all "incorrect" progr
 - [Multilingual programs](#multilingual-programs)
 - [Programs "in binaries"](#programs-in-binaries)
 
-### Programs in "source code"
+### 7.3.1. Programs in "source code"
 
 If programs are available "in source code", they can be fixed. Usually, it is enough to insert a call to `setlocale()` somewhere near the very beginning of the program (and persuade the authors or maintainers - to include this call in the official distribution).
 
@@ -4185,7 +4183,7 @@ Unfortunately, I cannot give any general recommendations for this case. I will o
 
 And finally, special problems may arise with "multilingual" programs ...
 
-### Multilingual programs
+### 7.3.2. Multilingual programs
 
 These are programs that try to provide input in several languages and, accordingly, input of characters from several "incompatible" alphabets (Western European, Russian, Greek, etc.). Usually, these are various editors and "word processors" (Lyx, emacs, etc.)
 
@@ -4206,7 +4204,7 @@ Some solutions can be found ...
 
 Incidentally, fixes for the popular Tcl/Tk "toolkit" can be found on Viktor Wagner's site - [http://www.ice.ru/~vitus/tcl/locale-tcl.html](http://www.ice.ru/~vitus/tcl/locale-tcl.html).
 
-### Programs "in binaries"
+### 7.3.3. Programs "in binaries"
 
 What should be done if programs are available only "in binaries"?
 
@@ -4216,9 +4214,9 @@ In this case, the most correct thing - try to persuade the authors to make the a
 
 But in some cases one of the "hacker" methods may help ...
 
-### Methods of "crude hacking"
+### 7.3.4. Methods of "crude hacking"
 
-#### First method - the worst one
+#### 7.3.4.1. First method - the worst one
 
 You can "roll back" to the methods used by xmodmap.
 
@@ -4228,7 +4226,7 @@ And so that "correct" programs do not "suppress" them, you need to "spoil" `XLC_
 
 This method will work with almost all applications. Even with "statically linked binaries". Although problems may arise with some multilingual programs. But it is also, as I have already said - the worst one. In essence, it is a "return to the old ways". For the sake of a few old "stupid" programs, all new "correct" programs will have to be deceived.
 
-#### Second method - much better
+#### 7.3.4.2. Second method - much better
 
 The idea for this method belongs to Alexander Kanavin (although he implemented it a little differently).
 
@@ -4248,7 +4246,7 @@ Unfortunately, this method is not ideal either.
 - Second, it may also "fail to work" for "statically linked" programs.
 - And finally, by doing so you will "spoil" the "C" locale, and if some program requires precisely that one, then ... things will be bad. (I can hardly imagine - who needs exactly such a "locale", but - who knows.)
 
-#### Third method - the most correct one
+#### 7.3.4.3. Third method - the most correct one
 
 Another method is described in ["Example 2 - Adding a new "old" keyboard layout"](#example-2---adding-a-new-old-keyboard-layout).
 
@@ -4260,7 +4258,7 @@ Then the "group-switching" key will cycle through three groups, which of course 
 
 As I have already noted, this method - is the most correct one. "Correct" programs will work with the "correct" layout (if you configure `xxkb`, this layout will be enabled "by default"), while for "incorrect" programs you will have to select the "incorrect" layout when starting such a program. There are, of course, some inconveniences in this, but `xxkb` will minimize them.
 
-# Programs related to XKB
+# 8. Programs related to XKB
 
 *Source : http://pascal.tsu.ru/other/xkb/programs.html + automatic translation by Copilot*
 
@@ -4274,7 +4272,7 @@ As I have already noted, this method - is the most correct one. "Correct" progra
 - [A program for editing layouts - `xkeycaps`](#a-program-for-editing-layouts---xkeycaps)
 - [Indicator-switchers](#indicator-switchers)
 
-## `xkbcomp`
+## 8.1. `xkbcomp`
 
 This is the most important program. In any case, it runs every time "`X`" starts in order to translate XKB configuration files into a binary format understood by the X server itself. (As the name suggests, it is the "XKB compiler").
 
@@ -4316,7 +4314,7 @@ Incidentally, `xkbcomp` looks for these files first in the current directory and
 
 Examples of creating your own configuration files to "feed" to xkbcomp can be found in "[Examples of modifying the XKB configuration: Where shall we experiment](#examples-of-modifying-the-xkb-configuration)"
 
-## `setxkbmap`
+## 8.2. `setxkbmap`
 
 Another utility that allows you to change the XKB configuration "on the fly".
 
@@ -4350,7 +4348,7 @@ More details about this utility can be found in the corresponding man page, and 
 setxkbmap -?
 ```
 
-## `xmodmap`
+## 8.3. `xmodmap`
 
 Strange as it may seem, this program can also be used to work with XKB. It simply works with the keyboard module using the "old" protocol (core protocol). But since XKB understands this protocol "for compatibility reasons", it can readily accept tables loaded using `xmodmap`.
 
@@ -4360,7 +4358,7 @@ The only thing I would advise against - using the widely distributed files for R
 
 Read the corresponding man page for details about this program. (But if you do not know what `xmodmap` is, then ... it is better not to know :-).
 
-## `xkbwatch`
+## 8.4. `xkbwatch`
 
 This little utility shows the current state of "virtual" and "real" modifiers. Unfortunately, it has a very "modest appearance" (no labels - just some nameless "lights") and, moreover, there is no documentation for it. (It looks as though the authors wrote it "just for themselves", but for some reason put it into the distribution. :-)
 
@@ -4377,7 +4375,7 @@ So, filling in the gaps in the description, here is a table explaining the meani
 |real| O | O | O | O | O | O | O | O |
 || Mod5 | Mod4 | Mod3 | Mod2 | Mod1 | Control | Lock | Shift|
 
-## `xkbvleds` and `mxkbledpanel`
+## 8.5. `xkbvleds` and `mxkbledpanel`
 
 The `xkbvleds` utility is intended to display the state of XKB virtual indicators (including those that have "real" counterparts in the form of LEDs on the keyboard).
 
@@ -4393,7 +4391,7 @@ The drawbacks of this program are that, first, it requires Motif to build (altho
 [ftp://ftp.x.org/pub/unsupported/Motif/mxkbledpanel/](ftp://ftp.x.org/pub/unsupported/Motif/mxkbledpanel/) \
 https://xorg.freedesktop.org/releases/unsupported/Motif/mxkbledpanel/
 
-## `xkbevd` and `xkbbell`
+## 8.6. `xkbevd` and `xkbbell`
 
 Judging by its name, `xkbevd` - "XKB event daemon". As stated in man `xkbevd`, "this command is very 'rough'... we offer it more as a 'rough prototype' for developers than as a tool for 'end users'".
 
@@ -4409,7 +4407,7 @@ As I have already said, `xkbbell` serves more as a "tester" than a useful utilit
 
 Details about `xkbevd` can be read in the corresponding `man` page. But there is no documentation for `xkbbell`. However, you can at least see the list of options by running it with `-help`.
 
-## `xkbprint`
+## 8.7. `xkbprint`
 
 This utility generates a picture (in PostScript format) depicting the keyboard. In doing so, it uses both the geometry description (`xkb_geometry`) and the key "assignments". That is, besides drawing the keyboard geometry itself, it also labels - which symbol is generated by each key.
 
@@ -4417,7 +4415,7 @@ I do not see much use for it. Except perhaps - checking the correctness of the g
 
 Details in `man xkbprint`.
 
-## A program for editing layouts - xkeycaps
+## 8.8. A program for editing layouts - xkeycaps
 
 Actually, there is no proper program for creating/editing keyboard layouts in XKB format.
 
@@ -4436,7 +4434,7 @@ Its main drawbacks are that :
 
 In short, `xkeycaps` is more of an amusing "keyboard emulator" than a full-fledged "layout editor".
 
-## Indicator-switchers
+## 8.9. Indicator-switchers
 
 Despite the fact that XKB itself can support several (up to four) different layouts and easily switch them "on the fly", it sorely lacks a suitable program for convenient manipulation of layouts and display of the current state (the "lights" on the keyboard are clearly insufficient to indicate the state if there are more than two layouts).
 
@@ -4459,7 +4457,7 @@ And second, none of them uses XKB's capabilities for switching layouts, and "wit
 
 Without wishing to offend anyone :-), I will nevertheless make a few remarks about these programs (possibly - somewhat belated ones).
 
-### `kkb`
+### 8.9.1. `kkb`
 
 > [!note]
 > [EmTra - dec 2026] I didn't found sources for `kkb`
@@ -4468,7 +4466,7 @@ An "honest" XKB switcher. Although in recent versions the author has departed so
 
 The main drawback - the `Qt` "toolkit" is required to build it.
 
-### FvwmKb
+### 8.9.2. FvwmKb
 
 > [!note]
 > [EmTra - dec. 2026] Other possible sources for `FvwmKb` : \
@@ -4479,7 +4477,7 @@ The main advantage of this program - it remembers the keyboard state ("language"
 
 The main drawback - it is "tailored" to work with a specific window manager - Fvwm-2 (although, in time, versions for other window managers may appear).
 
-### fookb
+### 8.9.3. fookb
 
 > [!note]
 > [EmTra - dec 2026] I didn't found sources for `fookb`
@@ -4488,7 +4486,7 @@ A very simple and "lightweight" switcher. Its main advantage - "lightness". Only
 
 Drawback - again - simplicity. :-) All the other programs have some "features" unavailable in fookb.
 
-### xxkb
+### 8.9.4. xxkb
 
 I will not praise myself too much :-).
 
