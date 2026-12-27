@@ -34,8 +34,8 @@ Download:
 
 [EmTra - Dec. 2026] \
 Links to the source code in the repository:
-- [xxkb-1.5.1.tgz](xxkb-1.5.1) (xxkb-1.5 with bug fixed)
-- [xxkb-1.6.1.tgz](xxkb-1.6.1) (xxkb-1.6 with corrected Imakefile)
-- [xxkb-1.8.tgz](xxkb-1.8)
-- [xxkb-1.9.tgz](xxkb-1.9)
-- [xxkb-1.10.tgz](xxkb-1.10)
+- [xxkb-1.5.1](xxkb-1.5.1) (xxkb-1.5 with bug fixed)
+- [xxkb-1.6.1](xxkb-1.6.1) (xxkb-1.6 with corrected Imakefile)
+- [xxkb-1.8](xxkb-1.8)
+- [xxkb-1.9](xxkb-1.9)
+- [xxkb-1.10](xxkb-1.10)
